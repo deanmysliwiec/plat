@@ -1,0 +1,15 @@
+{
+  "name": "Plat — VLSM subnet planner",
+  "short_name": "Plat",
+  "description": "Visual VLSM subnet planner. Enter host counts and VLAN IDs, get an allocated address plan with gateways, usable ranges, and exportable build sheets.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A0F1E",
+  "theme_color": "#4F46E5",
+  "icons": [
+    { "src": "icons/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plat — VLSM subnet planner and visual IP address space designer</title>
+<meta name="description" content="Free visual VLSM subnet planner. Enter host counts and VLAN IDs, get an allocated address plan with gateways, DHCP pools, usable ranges, waste analysis, and exportable PDF or CSV build sheets. Runs entirely in your browser.">
+<meta name="author" content="Dean Mysliwiec">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://deanmys.com/plat/">
+
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F8FB">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0F1E">
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%234F46E5'/%3E%3Cstop%20offset='.55'%20stop-color='%230EA5E9'/%3E%3Cstop%20offset='1'%20stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='15'%20fill='url%28%23g%29'/%3E%3Crect%20x='21'%20y='21'%20width='22'%20height='22'%20rx='6'%20fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="icons/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Plat">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://deanmys.com/plat/">
+<meta property="og:title" content="Plat — VLSM subnet planner">
+<meta property="og:description" content="Enter host counts and VLAN IDs, get a complete address allocation with gateways, DHCP pools, a visual plat map, and a client-ready build sheet. Free, and runs entirely in your browser.">
+<meta property="og:image" content="https://deanmys.com/plat/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Plat — a visual VLSM subnet planner showing allocated subnet blocks">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Plat — VLSM subnet planner">
+<meta name="twitter:description" content="Host counts and VLANs in. Allocated subnets, gateways, DHCP pools and build sheets out.">
+<meta name="twitter:image" content="https://deanmys.com/plat/icons/og-image.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Plat",
+  "alternateName": "Plat VLSM subnet planner",
+  "url": "https://deanmys.com/plat/",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "Network planning",
+  "operatingSystem": "Any modern web browser",
+  "browserRequirements": "Requires JavaScript",
+  "description": "A free visual VLSM subnet planner. Enter required host counts and VLAN IDs for each network segment and Plat allocates aligned CIDR blocks from a supernet, assigns gateways and DHCP pools, reports wasted address space, and exports a build sheet as PDF or CSV. Supports multi-site plans.",
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/deanmysliwiec/plat",
+  "inLanguage": "en",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": {
+    "@type": "Person",
+    "name": "Dean Mysliwiec",
+    "url": "https://deanmys.com/",
+    "jobTitle": "Network and Systems Engineer"
+  },
+  "featureList": [
+    "Variable length subnet mask (VLSM) allocation from a supernet",
+    "Multi-site plans with per-site supernets",
+    "VLAN ID assignment with duplicate detection",
+    "Automatic default gateway assignment",
+    "DHCP pool and static reservation ranges",
+    "Growth headroom sizing",
+    "RFC1918 and VPN collision warnings",
+    "Visual address space map with waste analysis",
+    "Pin subnets to fixed ranges for brownfield designs",
+    "Export to PDF and CSV build sheets"
+  ]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+[data-theme="light"]{
+  --bg:#F6F8FB; --surface:#FFFFFF; --border:#E4E9F0; --border-2:#EEF2F7;
+  --ink:#101828; --ink-2:#475467; --ink-3:#8A96A6;
+  --accent:#4F46E5; --accent-hover:#4338CA; --accent-soft:#EEF0FF;
+  --alert:#DC2626; --alert-soft:#FEF2F2; --alert-border:#FBD5D5;
+  --warn:#B45309; --warn-soft:#FFFBEB; --warn-border:#FDE68A;
+  --field:#F6F8FB; --track:#EEF2F7; --hot:#D97706;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 4px 12px rgba(16,24,40,.05);
+  --ambient:none;
+}
+[data-theme="dark"]{
+  --bg:#0A0F1E; --surface:#121A2E; --border:#25314F; --border-2:#1B2540;
+  --ink:#E9EEF9; --ink-2:#A6B3CC; --ink-3:#6D7D9C;
+  --accent:#818CF8; --accent-hover:#A5B0FF; --accent-soft:rgba(129,140,248,.16);
+  --alert:#FB7185; --alert-soft:rgba(251,113,133,.12); --alert-border:rgba(251,113,133,.32);
+  --warn:#FBBF24; --warn-soft:rgba(251,191,36,.11); --warn-border:rgba(251,191,36,.3);
+  --field:#0F1729; --track:#1B2540; --hot:#FBBF24;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  --ambient:
+    radial-gradient(920px 520px at 10% -10%, rgba(99,102,241,.22), transparent 62%),
+    radial-gradient(820px 520px at 92% 2%, rgba(34,211,238,.15), transparent 64%),
+    radial-gradient(700px 600px at 50% 108%, rgba(168,85,247,.12), transparent 66%);
+}
+:root{--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background-color:var(--bg);background-image:var(--ambient);background-attachment:fixed;
+  color:var(--ink);font-family:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;
+  transition:background-color .2s ease,color .2s ease;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:1400px;margin:0 auto;padding:30px 26px 80px}
+
+/* masthead */
+.masthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:42px;height:42px;border-radius:11px;flex:none;
+  background:linear-gradient(135deg,#4F46E5 0%,#0EA5E9 55%,#06B6D4 100%);
+  box-shadow:0 4px 16px rgba(79,70,229,.4);display:grid;place-items:center}
+.mark span{display:block;width:16px;height:16px;border-radius:4px;background:#fff}
+.brand h1{font-size:27px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.1}
+.brand .sub{font-size:12.5px;color:var(--ink-3);font-weight:500}
+.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.field label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+input[type=text],input[type=number],select,textarea{
+  font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;outline:none;transition:border-color .12s,box-shadow .12s,background .2s}
+input::placeholder,textarea::placeholder{color:var(--ink-3)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+select{cursor:pointer}
+input:disabled{opacity:.5;cursor:not-allowed}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);
+  font-weight:500;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:10px 13px;cursor:pointer;transition:.2s;white-space:nowrap}
+.toggle input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+.themebtn{width:42px;height:42px;display:grid;place-items:center;padding:0;
+  background:var(--surface);border:1px solid var(--border);border-radius:9px;
+  cursor:pointer;color:var(--ink-2);transition:.15s;flex:none}
+.themebtn:hover{color:var(--accent);border-color:var(--accent)}
+.themebtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+html[data-theme="light"] .moon{display:block} html[data-theme="light"] .sun{display:none}
+html[data-theme="dark"] .moon{display:none}  html[data-theme="dark"] .sun{display:block}
+
+/* company */
+.companybar{margin-top:22px;display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+#company{width:320px;font-family:"Manrope",sans-serif;font-size:15px;font-weight:600}
+
+/* site tabs */
+.sitebar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px;margin-top:20px;
+  border-bottom:1px solid var(--border)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:9px 9px 0 0;
+  border:1px solid transparent;border-bottom:none;background:transparent;cursor:pointer;
+  font-family:"Manrope",sans-serif;font-size:13.5px;line-height:20px;font-weight:600;
+  color:var(--ink-3);white-space:nowrap;transition:.14s;margin-bottom:-1px}
+.tab:hover{color:var(--ink-2);background:var(--accent-soft)}
+.tab.active{background:var(--surface);border-color:var(--border);color:var(--ink)}
+.tab .cidr{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-3);font-weight:400}
+.tab .x{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;
+  font-size:14px;line-height:1;color:var(--ink-3);opacity:.6}
+.tab .x:hover{background:var(--alert);color:#fff;opacity:1}
+/* Same padding, line-height, border and negative margin as .tab, so its height
+   is identical by construction rather than by matching a fixed pixel value. */
+.tabadd{padding:9px 14px;border-radius:9px 9px 0 0;
+  border:1px dashed var(--border);border-bottom:none;background:transparent;
+  color:var(--ink-3);font-size:17px;line-height:20px;cursor:pointer;
+  margin-bottom:-1px;flex:none;transition:.14s}
+.tabadd:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+
+/* per-site bar */
+.planbar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;
+  padding:16px 18px;background:var(--surface);border:1px solid var(--border);
+  border-top:none;border-radius:0 0 var(--r) var(--r);box-shadow:var(--shadow)}
+#siteName{width:230px;font-family:"Manrope",sans-serif;font-size:14px;font-weight:600}
+#supernet{width:190px;font-size:15px;font-weight:500}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:20px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:15px 17px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,var(--accent))}
+.stat .k{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3)}
+.stat .v{font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:500;margin-top:5px;color:var(--c,var(--ink))}
+.stat .v small{font-size:12.5px;color:var(--ink-3);font-weight:400;margin-left:4px}
+.meter{height:5px;border-radius:3px;background:var(--track);margin-top:9px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .3s ease}
+
+/* layout */
+.cols{display:grid;grid-template-columns:352px minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:22px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;transition:background .2s,border-color .2s}
+.card > header{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border-bottom:1px solid var(--border-2)}
+.card > header h2{font-size:13.5px;font-weight:700;margin:0}
+.card > header .meta{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-3)}
+.card-body{padding:18px}
+
+/* parcels */
+.rows{display:flex;flex-direction:column;gap:13px}
+.parcel{border-left:3px solid var(--pc);padding-left:11px}
+.line1{display:grid;grid-template-columns:1fr 74px 30px;gap:8px;align-items:center}
+.line2{display:grid;grid-template-columns:70px 1fr 74px;gap:8px;margin-top:7px}
+.parcel input[type=text].nm{font-family:"Manrope",sans-serif;font-size:14px;font-weight:600}
+.parcel input[type=number]{text-align:right}
+.parcel input{width:100%}
+.line2 input[type=text]{font-size:11.5px;padding:6px 10px;color:var(--ink-2);background:var(--field)}
+.mini{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;
+  border:1px solid var(--border);border-radius:8px;background:var(--field);
+  font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--ink-3);cursor:pointer}
+.mini input{accent-color:var(--accent);width:13px;height:13px;cursor:pointer;margin:0}
+.mini.on{color:var(--accent);border-color:var(--accent)}
+.kill{width:30px;height:30px;border:1px solid var(--border);background:var(--surface);
+  border-radius:8px;cursor:pointer;color:var(--ink-3);font-size:16px;line-height:1;
+  display:grid;place-items:center;padding:0;transition:.12s}
+.kill:hover{border-color:var(--alert);color:var(--alert);background:var(--alert-soft)}
+.head-row{display:grid;grid-template-columns:1fr 74px 30px;gap:8px;padding-left:14px;
+  font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-3);margin-bottom:9px}
+.head-row .r{text-align:right}
+.btn{font-family:"Manrope",sans-serif;font-size:13px;font-weight:600;
+  padding:10px 15px;border-radius:8px;cursor:pointer;border:1px solid transparent;
+  background:var(--accent);color:#fff;transition:.15s}
+/* Filled buttons only. Without :not(.ghost) this outranks .btn.ghost and paints
+   dark ink on the dark ghost background. */
+html[data-theme="dark"] .btn:not(.ghost){color:#0A0F1E}
+.btn:hover{background:var(--accent-hover)}
+.btn.ghost{background:var(--surface);color:var(--ink-2);border-color:var(--border)}
+html[data-theme="dark"] .btn.ghost{color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--surface)}
+.btn.sm{padding:7px 12px;font-size:12.5px}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
+.settings{margin-top:17px;padding-top:16px;border-top:1px solid var(--border-2);
+  display:flex;flex-direction:column;gap:13px}
+.settings label{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.settings select,.settings input{width:100%}
+.settings select{font-family:"Manrope",sans-serif;font-size:13.5px;font-weight:500}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sublabel{display:block;font-size:10px;font-weight:600;letter-spacing:.03em;
+  color:var(--ink-3);text-transform:none;margin-bottom:4px}
+.hint{font-size:11.5px;color:var(--ink-3);margin-top:6px;line-height:1.45}
+
+/* plat */
+.plat-body{padding:16px 18px 10px}
+.plat{width:100%;height:auto;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:4px 18px 16px;font-size:12px;color:var(--ink-2);font-weight:500}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:13px;height:13px;border-radius:3px;display:block}
+.legend em{font-style:normal;color:var(--ink-3)}
+
+/* notices */
+.notice{margin:16px 18px 0;border-radius:9px;padding:13px 15px;font-size:13.5px;
+  background:var(--alert-soft);border:1px solid var(--alert-border)}
+.notice.warn{background:var(--warn-soft);border-color:var(--warn-border)}
+.notice b{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--alert);margin-bottom:6px}
+.notice.warn b{color:var(--warn)}
+.notice ul{margin:0;padding-left:18px}
+.notice li{margin:3px 0}
+.fixbtn{font-family:"IBM Plex Mono",monospace;font-size:11.5px;margin-left:8px;
+  padding:3px 9px;border-radius:6px;border:1px solid var(--alert);
+  background:transparent;color:var(--alert);cursor:pointer;font-weight:500}
+.fixbtn:hover{background:var(--alert);color:var(--surface)}
+
+/* table */
+.tbl-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-family:"IBM Plex Mono",monospace;font-size:12px}
+th{text-align:left;font-family:"Manrope",sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);
+  padding:10px 10px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--field)}
+td{padding:9px 10px;border-bottom:1px solid var(--border-2);white-space:nowrap}
+tbody tr{transition:background .1s}
+tbody tr:hover,tbody tr.lit{background:var(--accent-soft)}
+td.num,th.num{text-align:right}
+.tag{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:9px;flex:none}
+.name-cell{font-family:"Manrope",sans-serif;font-size:14px;font-weight:600;display:flex;align-items:center}
+.vlan{font-weight:500} .vlan.none{color:var(--ink-3)}
+.gw{color:var(--accent);font-weight:500}
+.pool{color:var(--ink-2)} .pool.off{color:var(--ink-3)}
+.grew{color:var(--accent);font-weight:500}
+.adj{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ink-3);border:1px solid var(--border);border-radius:4px;padding:1px 4px;margin-left:6px}
+.spare{color:var(--ink-3)}
+.spare.hot{color:var(--hot);font-weight:500}
+.pinned{font-family:"Manrope",sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.08em;
+  margin-left:9px;padding:2px 6px;border-radius:4px;background:var(--accent-soft);color:var(--accent)}
+.empty{color:var(--ink-3);font-size:13.5px;padding:16px;text-align:center;font-family:"Manrope",sans-serif}
+
+/* free */
+.free-list{display:flex;flex-wrap:wrap;gap:8px;padding:18px}
+.free-chip{font-family:"IBM Plex Mono",monospace;font-size:12px;padding:6px 11px;border-radius:7px;
+  background:var(--field);border:1px solid var(--border);color:var(--ink-2)}
+.free-chip b{color:var(--ink);font-weight:500}
+
+/* dialogs */
+.backdrop{position:fixed;inset:0;background:rgba(6,10,22,.62);backdrop-filter:blur(3px);
+  display:grid;place-items:center;padding:20px;z-index:50}
+.backdrop[hidden]{display:none}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;width:100%;
+  max-width:470px;box-shadow:0 24px 70px rgba(0,0,0,.4);overflow:hidden;
+  max-height:92vh;display:flex;flex-direction:column}
+.modal > header{padding:19px 22px 15px;border-bottom:1px solid var(--border-2);flex:none}
+.modal > header h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.modal > header p{margin:5px 0 0;font-size:13px;color:var(--ink-2)}
+.modal .body{padding:20px 22px;display:flex;flex-direction:column;gap:15px;overflow-y:auto}
+.modal .body label{display:block;font-size:11px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.modal .body input,.modal .body select,.modal .body textarea{width:100%;font-family:"Manrope",sans-serif;font-size:14px}
+.modal .body textarea{resize:vertical;min-height:60px;line-height:1.45}
+.modal > footer{padding:15px 22px;border-top:1px solid var(--border-2);background:var(--field);
+  display:flex;justify-content:flex-end;gap:9px;flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.about p{margin:0 0 12px;font-size:14px;color:var(--ink-2);line-height:1.6}
+.about p:last-child{margin-bottom:0}
+.about strong{color:var(--ink);font-weight:700}
+.about .who{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.about .who .mark{width:38px;height:38px;border-radius:10px}
+.about .who .mark span{width:14px;height:14px}
+.about .who b{display:block;font-size:15px;color:var(--ink);font-weight:700}
+.about .who small{font-size:12.5px;color:var(--ink-3)}
+
+/* footer */
+.site-foot{margin-top:36px;padding-top:26px;border-top:1px solid var(--border)}
+.foot-grid{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.site-foot h2{font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 10px}
+.site-foot p{margin:0 0 11px;font-size:13.5px;color:var(--ink-2);line-height:1.65;max-width:64ch}
+.site-foot a,.linky{color:var(--accent);text-decoration:none;font-weight:600}
+.site-foot a:hover,.linky:hover{text-decoration:underline}
+.linky{background:none;border:none;padding:0;font-family:inherit;font-size:13px;cursor:pointer}
+.foot-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  margin-top:26px;padding-top:16px;border-top:1px solid var(--border-2);
+  font-size:13px;color:var(--ink-3)}
+
+/* toast + drop */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);
+  background:var(--ink);color:var(--bg);padding:12px 19px;border-radius:9px;
+  font-size:13.5px;font-weight:600;box-shadow:0 12px 34px rgba(0,0,0,.32);
+  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60;max-width:80vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.bad{background:var(--alert);color:#fff}
+.dropzone{position:fixed;inset:0;z-index:70;display:none;place-items:center;
+  background:rgba(6,10,22,.7);backdrop-filter:blur(3px)}
+.dropzone.on{display:grid}
+.dropzone div{border:2px dashed var(--accent);border-radius:16px;padding:34px 48px;
+  color:#fff;font-weight:700;font-size:17px;background:rgba(0,0,0,.22)}
+
+.print-only{display:none}
+#printAll{display:none}
+
+@media (max-width:1080px){.cols{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:760px){.foot-grid{grid-template-columns:1fr;gap:22px}}
+@media (max-width:560px){.stats{grid-template-columns:1fr}.wrap{padding:20px 16px 60px}
+  .two{grid-template-columns:1fr}#company,#siteName{width:100%}}
+
+/* ================= PRINT ================= */
+@page{size:landscape;margin:11mm}
+@media print{
+  body{background:#fff !important;background-image:none !important;font-size:10pt;color:#101828}
+  .wrap{max-width:none;padding:0}
+  .no-print{display:none !important}
+  .print-only{display:block}
+  .card,.stat{box-shadow:none;border:1px solid #D0D5DD;break-inside:avoid;background:#fff}
+  .cols{display:block}
+  .stack{gap:0}
+  .card{margin-bottom:11px}
+  .stats{grid-template-columns:repeat(5,1fr);gap:7px;margin-top:9px}
+  .stat{padding:9px 12px}
+  .stat .v{font-size:13pt;margin-top:2px}
+  .print-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;
+    border-bottom:2px solid #101828;padding-bottom:9px}
+  .print-head h1{font-size:16pt;margin:0;font-weight:800;letter-spacing:-.02em}
+  .print-head .pclient{font-size:11pt;font-weight:600;margin-top:3px}
+  .print-head .pright{text-align:right}
+  .print-head .pn{font-family:"IBM Plex Mono",monospace;font-size:12pt;font-weight:500}
+  .print-head .pd{font-size:8.5pt;color:#475467;margin-top:3px}
+  .pnotes{font-size:9pt;color:#475467;padding:7px 0 0;border-bottom:1px solid #E4E9F0}
+  .pnotes:empty{display:none}
+  table{font-size:7.5pt}
+  th{background:#F2F4F7 !important;padding:4px 6px;font-size:7pt;color:#667085}
+  td{padding:3.5px 6px}
+  .name-cell{font-size:8pt}
+  tbody tr{break-inside:avoid}
+  thead{display:table-header-group}
+  .free-list{padding:9px}
+  .free-chip{font-size:8pt;padding:4px 8px;background:#fff}
+  .legend{font-size:8.5pt;padding:2px 14px 11px}
+  /* The plat is drawn 1000 units wide. At full page width its height pushes
+     past the fold and the whole card jumps to the next page, leaving a gap.
+     Capping the width keeps the header, stats and map together. */
+  .plat{max-width:212mm;margin:0 auto}
+  /* Printing never touches the live page. Everything printable is rendered
+     into #printAll, which carries its own data-theme="light" so a dark screen
+     stays dark while the PDF comes out on white. */
+  .app-live{display:none !important}
+  #printAll{display:block}
+  .psite{break-after:page}
+  .psite:last-child{break-after:auto}
+  .psite h3.ptitle{font-size:12pt;margin:0 0 8px;font-weight:800}
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="app-live">
+
+    <header class="masthead no-print">
+      <div class="brand">
+        <div class="mark"><span></span></div>
+        <div><h1>Plat</h1><div class="sub">VLSM address space planner</div></div>
+      </div>
+      <div class="actions">
+        <button class="themebtn" id="themeBtn" aria-label="Switch colour theme" title="Switch theme">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.3M12 19.3v2.3M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.4 12h2.3M19.3 12h2.3M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
+        </button>
+        <button class="btn ghost" id="aboutBtn">About</button>
+        <button class="btn ghost" id="pdfBtn">Save as PDF</button>
+        <button class="btn" id="csvBtn">Download CSV</button>
+      </div>
+    </header>
+
+    <div class="companybar no-print">
+      <div class="field">
+        <label for="company">Company</label>
+        <input type="text" id="company" placeholder="Client or organisation name" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="sitebar no-print" id="siteBarWrap">
+      <div class="tabs" id="siteTabs"></div>
+      <button class="tabadd" id="addSiteBtn" title="Add a site" aria-label="Add a site">+</button>
+    </div>
+
+    <div class="planbar no-print">
+      <div class="field">
+        <label for="siteName">Site name</label>
+        <input type="text" id="siteName" placeholder="Head office" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="supernet">Supernet</label>
+        <input type="text" id="supernet" spellcheck="false" autocomplete="off">
+      </div>
+      <label class="toggle"><input type="checkbox" id="allow31"> Use /31 for point-to-point</label>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="cols">
+
+      <section class="card no-print">
+        <header><h2>Parcels</h2><span class="meta" id="parcelCount"></span></header>
+        <div class="card-body">
+          <div class="head-row"><div>Name</div><div class="r">Hosts</div><div></div></div>
+          <div class="rows" id="rows"></div>
+          <div class="btn-row">
+            <button class="btn" id="addBtn">Add parcel</button>
+            <button class="btn ghost" id="clearBtn">Clear all</button>
+          </div>
+          <div class="settings">
+            <div>
+              <label for="orderMode">Allocation order</label>
+              <select id="orderMode">
+                <option value="size">Largest block first</option>
+                <option value="list">Keep list order</option>
+              </select>
+            </div>
+            <div>
+              <label for="gwMode">Gateway convention</label>
+              <select id="gwMode">
+                <option value="first">First usable address</option>
+                <option value="last">Last usable address</option>
+                <option value="none">Don't assign</option>
+              </select>
+            </div>
+            <div>
+              <label for="growth">Growth headroom</label>
+              <select id="growth">
+                <option value="0">None</option>
+                <option value="15">15% more hosts</option>
+                <option value="25">25% more hosts</option>
+                <option value="50">50% more hosts</option>
+                <option value="100">Double</option>
+              </select>
+            </div>
+            <div>
+              <label>Static addresses outside the DHCP pool</label>
+              <div class="pair">
+                <div>
+                  <span class="sublabel">Static (low)</span>
+                  <input type="number" id="staticCount" min="0" step="1">
+                </div>
+                <div>
+                  <span class="sublabel">Static (high)</span>
+                  <input type="number" id="tailCount" min="0" step="1">
+                </div>
+              </div>
+              <div class="hint">Both blocks sit outside the pool. Low holds addresses in use today:
+              gateway, switches, APs, servers. High stays empty for fixed addresses you add later. Both shrink automatically on small subnets so there is always a pool.</div>
+            </div>
+            <div>
+              <label>Plan file</label>
+              <div class="btn-row" style="margin-top:0">
+                <button class="btn ghost sm" id="savePlanBtn">Save plan</button>
+                <button class="btn ghost sm" id="openPlanBtn">Open plan</button>
+              </div>
+            </div>
+            <input type="file" id="planFile" accept="application/json,.json" hidden>
+          </div>
+        </div>
+      </section>
+
+      <div class="stack">
+
+        <section class="card">
+          <header><h2>Address plat</h2><span class="meta" id="platScale"></span></header>
+          <div id="notices"></div>
+          <div class="plat-body"><svg class="plat" id="plat" role="img" aria-label="Allocation map of the supernet"></svg></div>
+          <div class="legend">
+            <span><i id="lgAlloc"></i> Allocated</span>
+            <span><i id="lgFree"></i> Free</span>
+            <span><i id="lgPin"></i> Pinned to a fixed range</span>
+            <span><em id="lgGrowth"></em></span>
+          </div>
+        </section>
+
+        <section class="card">
+          <header>
+            <h2>Allocation</h2>
+            <span class="meta no-print"><button class="btn ghost sm" id="mdBtn">Copy Markdown</button></span>
+          </header>
+          <div class="tbl-scroll">
+            <table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+          </div>
+        </section>
+
+        <section class="card">
+          <header><h2>Free blocks</h2><span class="meta" id="freeCount"></span></header>
+          <div class="free-list" id="freeList"></div>
+        </section>
+
+      </div>
+    </div>
+
+    <footer class="site-foot no-print">
+      <div class="foot-grid">
+        <section>
+          <h2>What Plat does</h2>
+          <p>Plat is a free variable length subnet mask (VLSM) planner for network engineers. Instead of
+          splitting a block and seeing what you end up with, you describe what each network segment needs —
+          a name, a VLAN ID, and a host count — and Plat allocates aligned CIDR blocks from your supernet,
+          largest first, so nothing overlaps and nothing lands off a boundary.</p>
+          <p>It reports the default gateway, the static address blocks at each end of the subnet, the
+          DHCP pool between them, and how many addresses each block wastes. Whatever is left over is
+          listed as real CIDR blocks rather than a raw address count, so you can see at a glance what
+          capacity remains for the next VLAN someone asks for.</p>
+        </section>
+        <section>
+          <h2>Designed for real build sheets</h2>
+          <p>A plan can hold several sites, each with its own supernet, and Plat warns you when two sites
+          overlap or when a supernet collides with the ranges consumer routers and Docker use, which is the
+          usual cause of split tunnel VPN problems later.</p>
+          <p>Existing subnets that cannot move can be pinned to a fixed range. Finished plans export as a
+          landscape PDF or CSV, one site or all of them. Everything runs in your browser — no account, no
+          upload, and no address plan ever leaves your machine.</p>
+        </section>
+      </div>
+      <div class="foot-bar">
+        <span>Plat — a subnet planning tool by Dean Mysliwiec</span>
+        <span><a href="https://github.com/deanmysliwiec/plat" rel="noopener">Source on GitHub</a>
+          · <button class="linky" id="aboutLink">About this tool</button></span>
+      </div>
+    </footer>
+
+  </div><!-- /.app-live -->
+
+  <div id="printAll" data-theme="light"></div>
+</div>
+
+<div class="backdrop no-print" id="aboutModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <header>
+      <h3 id="aboutTitle">About Plat</h3>
+      <p>Free, open source, and entirely client-side.</p>
+    </header>
+    <div class="body about">
+      <div class="who">
+        <div class="mark"><span></span></div>
+        <div><b>Dean Mysliwiec</b><small>Network and systems engineer</small></div>
+      </div>
+      <p>I built Plat because subnet planning at work kept happening in a spreadsheet, and a spreadsheet
+      doesn't catch a misaligned block or a duplicate VLAN. It's <strong>open source under the MIT
+      license</strong>, so you're free to use it, fork it, or run your own copy.</p>
+      <p>Plat runs entirely in your browser. There is no server, no account, and no analytics on the
+      calculation. Nothing you type — client names, addressing, VLANs — is ever transmitted anywhere.</p>
+      <p><a href="https://github.com/deanmysliwiec/plat" rel="noopener">Source on GitHub</a> ·
+      <a href="https://deanmys.com/" rel="noopener">More of my work</a></p>
+    </div>
+    <footer><button class="btn" id="aboutClose">Close</button></footer>
+  </div>
+</div>
+
+<div class="backdrop no-print" id="docModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="docTitle">
+    <header>
+      <h3 id="docTitle">Export</h3>
+      <p id="docSub">These details appear in the header of the export.</p>
+    </header>
+    <div class="body">
+      <div>
+        <label for="dScope">What to include</label>
+        <select id="dScope">
+          <option value="site">This site only</option>
+          <option value="all">Every site in the plan</option>
+        </select>
+      </div>
+      <div class="two">
+        <div><label for="dClient">Client</label><input type="text" id="dClient" placeholder="Acme Manufacturing"></div>
+        <div><label for="dSite">Site</label><input type="text" id="dSite" placeholder="Head office"></div>
+      </div>
+      <div class="two">
+        <div><label for="dBy">Prepared by</label><input type="text" id="dBy" placeholder="Your name"></div>
+        <div><label for="dRef">Reference</label><input type="text" id="dRef" placeholder="Ticket or project no."></div>
+      </div>
+      <div><label for="dNotes">Notes</label><textarea id="dNotes" placeholder="Anything that should travel with the plan"></textarea></div>
+    </div>
+    <footer>
+      <button class="btn ghost" id="docCancel">Cancel</button>
+      <button class="btn" id="docGo">Generate</button>
+    </footer>
+  </div>
+</div>
+
+<div class="toast no-print" id="toast" role="status" aria-live="polite"></div>
+<div class="dropzone no-print" id="dropzone"><div>Drop a Plat plan to open it</div></div>
+
+<script>
+"use strict";
+
+/* ============================ address math ============================
+   No bitwise operators anywhere. JavaScript coerces operands to signed
+   32-bit for & | <<, which silently breaks every address at or above
+   128.0.0.0. Multiplication and division by powers of 256 instead. */
+
+const intToIp = n => [
+  Math.floor(n/16777216)%256, Math.floor(n/65536)%256,
+  Math.floor(n/256)%256, n%256
+].join(".");
+const maskOf = p => intToIp(p === 0 ? 0 : 4294967296 - Math.pow(2, 32-p));
+const fmt = n => n.toLocaleString("en-US");
+
+function parseCidr(str){
+  const m = /^\s*(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*\/\s*(\d{1,2})\s*$/.exec(str || "");
+  if(!m) return null;
+  const oct = [+m[1],+m[2],+m[3],+m[4]];
+  if(oct.some(o => o > 255)) return null;
+  const prefix = +m[5];
+  if(prefix < 0 || prefix > 32) return null;
+  const size = Math.pow(2, 32 - prefix);
+  const raw = oct.reduce((a,o) => a*256 + o, 0);
+  const base = Math.floor(raw / size) * size;
+  return { base, prefix, size, aligned: base === raw };
+}
+function blockForHosts(hosts, allow31){
+  if(allow31 && hosts <= 2) return 2;
+  let size = 4;
+  while(size - 2 < hosts) size *= 2;
+  return size;
+}
+const usableIn = size => size <= 2 ? size : size - 2;
+const prefixOf = size => 32 - Math.round(Math.log2(size));
+function usableBounds(start, size){
+  if(size <= 2) return [start, start + size - 1];
+  return [start + 1, start + size - 2];
+}
+function alignmentOf(n){
+  if(n === 0) return 4294967296;
+  let b = 1;
+  while(n % (b*2) === 0) b *= 2;
+  return b;
+}
+function rangeToCidrs(start, end){
+  const out = [];
+  let s = start;
+  while(s < end){
+    let size = alignmentOf(s);
+    while(s + size > end) size /= 2;
+    out.push({ start:s, size });
+    s += size;
+  }
+  return out;
+}
+const rangesOverlap = (aStart, aSize, bStart, bSize) =>
+  aStart < bStart + bSize && bStart < aStart + aSize;
+
+/* Ranges that cause real trouble in the field. */
+const COLLISIONS = [
+  { cidr:"192.168.0.0/24",  why:"the default LAN on most consumer routers, so remote users on VPN will collide with it" },
+  { cidr:"192.168.1.0/24",  why:"the default LAN on most consumer routers, so remote users on VPN will collide with it" },
+  { cidr:"172.17.0.0/16",   why:"Docker's default bridge network" },
+  { cidr:"10.0.0.0/24",     why:"a common default on consumer and cloud gear" },
+  { cidr:"169.254.0.0/16",  why:"reserved for link-local addressing and must not be used for a LAN" }
+];
+const RFC1918 = [
+  { base: 167772160,  size: 16777216 },   // 10.0.0.0/8
+  { base: 2886729728, size: 1048576  },   // 172.16.0.0/12
+  { base: 3232235520, size: 65536    }    // 192.168.0.0/16
+];
+const isPrivate = (base, size) =>
+  RFC1918.some(r => base >= r.base && base + size <= r.base + r.size);
+
+/* ============================ theme ============================ */
+
+const THEMES = {
+  light: {
+    palette:["#4F46E5","#0284C7","#059669","#D97706","#DB2777","#7C3AED","#0891B2","#EA580C","#65A30D","#DC2626"],
+    track:"#EEF2F7", rowLabel:"#8A96A6", pin:"#101828"
+  },
+  dark: {
+    palette:["#818CF8","#38BDF8","#34D399","#FBBF24","#F472B6","#C084FC","#22D3EE","#FB923C","#A3E635","#FB7185"],
+    track:"#1B2540", rowLabel:"#6D7D9C", pin:"#E9EEF9"
+  }
+};
+let theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+/* Set only while building print output, so the colours baked into the printed
+   SVG and tables are light even when the screen is dark. Never changes what
+   the user is looking at. */
+let forceTheme = null;
+const T = () => THEMES[forceTheme || theme];
+const PAL = () => T().palette;
+
+function readableOn(hex){
+  const c = i => {
+    const v = parseInt(hex.slice(i, i+2), 16) / 255;
+    return v <= 0.03928 ? v/12.92 : Math.pow((v + 0.055)/1.055, 2.4);
+  };
+  const L = 0.2126*c(1) + 0.7152*c(3) + 0.0722*c(5);
+  return L > 0.42 ? "#0A0F1E" : "#FFFFFF";
+}
+
+/* ============================ state ============================ */
+
+let uid = 0;
+const $ = id => document.getElementById(id);
+
+function newParcel(name, vlan, hosts, pin){
+  return { id:++uid, name:name||"", vlan:vlan||"", hosts:hosts||0, pin:pin||"", dhcp:true };
+}
+function newSite(name, supernet, parcels){
+  return {
+    id: ++uid,
+    name: name || "New site",
+    supernet: supernet || "10.0.0.0/16",
+    allow31: false, orderMode:"size", gwMode:"first",
+    growth: 0, staticCount: 9, tailCount: 5,
+    parcels: parcels || [ newParcel("Corp data","10",100) ]
+  };
+}
+
+let plan = {
+  company: "",
+  sites: [ newSite("Head office", "10.20.0.0/16", [
+    newParcel("Corp data","10",500),
+    newParcel("Wireless guest","20",1000),
+    newParcel("Voice","30",250),
+    newParcel("Servers","40",60),
+    newParcel("Printers","50",30),
+    newParcel("Management","99",20),
+    newParcel("WAN transit","900",2)
+  ]) ]
+};
+let activeId = plan.sites[0].id;
+const activeSite = () => plan.sites.find(s => s.id === activeId) || plan.sites[0];
+
+const doc = { client:"", site:"", by:"", ref:"", notes:"" };
+let lastResult = null;
+let exportFormat = "pdf";
+
+const ESC_MAP = { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ESC_MAP[c]);
+
+/* ============================ allocation ============================ */
+
+function allocate(site){
+  const errors = [], warnings = [];
+  const pal = PAL();
+  const net = parseCidr(site.supernet);
+
+  if(!net) return { site, net:null, placed:[], free:[],
+    errors:[{ text:"Supernet isn't a valid CIDR. Try something like 10.20.0.0/16." }], warnings:[] };
+
+  if(!net.aligned){
+    const corrected = intToIp(net.base) + "/" + net.prefix;
+    errors.push({
+      text:`A /${net.prefix} has to start on a ${fmt(net.size)}-address boundary, so this was read as ${corrected}.`,
+      fix: corrected
+    });
+  }
+
+  /* --- supernet sanity: RFC1918, known collisions, other sites --- */
+  if(!isPrivate(net.base, net.size))
+    warnings.push({ text:`${intToIp(net.base)}/${net.prefix} is outside the RFC1918 private ranges. That's fine if it's registered space, but check it isn't a typo.` });
+
+  for(const c of COLLISIONS){
+    const r = parseCidr(c.cidr);
+    if(rangesOverlap(net.base, net.size, r.base, r.size))
+      warnings.push({ text:`This supernet covers ${c.cidr}, which is ${c.why}.` });
+  }
+  for(const other of plan.sites){
+    if(other.id === site.id) continue;
+    const o = parseCidr(other.supernet);
+    if(o && rangesOverlap(net.base, net.size, o.base, o.size))
+      warnings.push({ text:`Overlaps "${other.name || "another site"}" (${intToIp(o.base)}/${o.prefix}). Two sites sharing address space can't be routed between.` });
+  }
+
+  const end = net.base + net.size;
+  const growth = Math.max(0, Number(site.growth) || 0);
+  const items = site.parcels.map((p,i) => {
+    const raw = Math.max(0, Number(p.hosts) || 0);
+    const sized = Math.ceil(raw * (1 + growth/100));
+    return { ...p, idx:i, color:pal[i % pal.length], need:raw, sized,
+             size: blockForHosts(sized, site.allow31) };
+  });
+  const label = it => it.name || "Parcel " + (it.idx + 1);
+
+  /* --- VLAN sanity --- */
+  const seen = new Map();
+  for(const it of items){
+    const v = (it.vlan || "").trim();
+    if(!v) continue;
+    if(!/^\d+$/.test(v) || +v < 1 || +v > 4094){
+      errors.push({ text:`"${label(it)}" has VLAN ${v}, which isn't in the valid range 1–4094.` });
+      continue;
+    }
+    if(seen.has(v)) errors.push({ text:`VLAN ${v} is used by both "${seen.get(v)}" and "${label(it)}".` });
+    else seen.set(v, label(it));
+  }
+
+  /* --- placement --- */
+  const placed = [];
+  for(const it of items){
+    if(!it.pin || !it.pin.trim()) continue;
+    const fx = parseCidr(it.pin);
+    if(!fx){ errors.push({ text:`"${label(it)}" has an invalid fixed range.` }); continue; }
+    if(fx.base < net.base || fx.base + fx.size > end){
+      errors.push({ text:`"${label(it)}" is pinned to ${intToIp(fx.base)}/${fx.prefix}, which is outside the supernet.` }); continue;
+    }
+    if(placed.some(b => rangesOverlap(fx.base, fx.size, b.start, b.size))){
+      errors.push({ text:`"${label(it)}" overlaps another pinned range.` }); continue;
+    }
+    if(usableIn(fx.size) < it.sized){
+      errors.push({ text:`"${label(it)}" is pinned to a /${fx.prefix}, which holds ${fmt(usableIn(fx.size))} hosts but needs ${fmt(it.sized)}.` });
+    }
+    placed.push({ ...it, start:fx.base, size:fx.size, pinned:true });
+  }
+
+  const rest = items.filter(it => !placed.some(p => p.id === it.id));
+  if(site.orderMode === "size") rest.sort((a,b) => b.size - a.size || a.idx - b.idx);
+
+  for(const it of rest){
+    if(it.size > net.size){
+      errors.push({ text:`"${label(it)}" needs a /${prefixOf(it.size)}, which is bigger than the supernet.` });
+      continue;
+    }
+    let addr = net.base, done = false;
+    while(addr + it.size <= end){
+      const hit = placed.find(b => rangesOverlap(addr, it.size, b.start, b.size));
+      if(!hit){ placed.push({ ...it, start:addr, size:it.size, pinned:false }); done = true; break; }
+      addr = Math.ceil((hit.start + hit.size) / it.size) * it.size;
+    }
+    if(!done) errors.push({ text:`No room left for "${label(it)}" (/${prefixOf(it.size)}).` });
+  }
+
+  placed.sort((a,b) => a.start - b.start);
+
+  /* --- gateway, static block, DHCP pool --- */
+  const sc = Math.max(0, Math.floor(Number(site.staticCount) || 0));
+  const tc = Math.max(0, Math.floor(Number(site.tailCount) || 0));
+
+  for(const b of placed){
+    const [lo,hi] = usableBounds(b.start, b.size);
+    b.first = lo; b.last = hi;
+    b.gateway = site.gwMode === "none" ? null : (site.gwMode === "first" ? lo : hi);
+
+    b.staticStart = null; b.staticEnd = null;
+    b.poolStart = null; b.poolEnd = null;
+    b.resStart = null; b.resEnd = null;
+    b.scaled = false;
+
+    /* No pool here, so every usable address is a fixed assignment. That's true
+       for /30 and /31 links and for any parcel with DHCP switched off. */
+    if(b.size <= 4 || !b.dhcp){ b.staticStart = lo; b.staticEnd = hi; continue; }
+
+    /* Fixed reservation counts don't scale down. On a /28 the default 9 low and
+       5 high would claim all 14 usable addresses and leave no pool at all, so
+       both shrink proportionally to at most half the subnet. Large subnets are
+       never affected. */
+    let bsc = sc, btc = tc;
+    const room = usableIn(b.size);
+    const cap = Math.floor(room / 2);
+    if(bsc + btc > cap){
+      const k = cap / (bsc + btc);
+      bsc = Math.floor(bsc * k);
+      btc = Math.floor(btc * k);
+      b.scaled = true;
+    }
+
+    if(bsc > 0){
+      b.staticStart = lo;
+      b.staticEnd = Math.min(lo + bsc - 1, hi);
+    }
+    if(btc > 0){
+      b.resStart = Math.max(lo, hi - btc + 1);
+      b.resEnd = hi;
+    }
+    let ps = lo + bsc;
+    let pe = hi - btc;
+    if(b.gateway != null){
+      if(b.gateway === ps) ps++;
+      if(b.gateway === pe) pe--;
+    }
+    if(ps <= pe){ b.poolStart = ps; b.poolEnd = pe; }
+    else warnings.push({ text:`"${b.name || "Parcel"}" is too small for a DHCP pool at /${prefixOf(b.size)}.` });
+  }
+
+  /* --- free space --- */
+  const free = [];
+  let cursor = net.base;
+  for(const b of placed){
+    if(b.start > cursor) free.push(...rangeToCidrs(cursor, b.start));
+    cursor = Math.max(cursor, b.start + b.size);
+  }
+  if(cursor < end) free.push(...rangeToCidrs(cursor, end));
+
+  return { site, net, placed, free, errors, warnings, growth };
+}
+
+/* ============================ markup builders ============================ */
+
+const COLS = ["VLAN","Parcel","Network","Mask","Gateway","Static (low)","DHCP pool","Static (high)",
+              "Broadcast","Hosts","Sized for","Usable","Spare"];
+
+function theadHtml(){
+  return `<tr>
+    <th class="num">VLAN</th><th>Parcel</th><th>Network</th><th>Mask</th>
+    <th>Gateway</th>
+    <th title="Excluded from DHCP. Fixed addresses in use today: gateway, switches, APs, servers.">Static (low)</th>
+    <th title="The range your DHCP server hands out.">DHCP pool</th>
+    <th title="Excluded from DHCP. Kept empty for fixed addresses you add later.">Static (high)</th>
+    <th class="num">Hosts</th><th class="num">Usable</th><th class="num">Spare</th></tr>`;
+}
+/* Ranges inside a single /24 abbreviate the end to its last octet, which is how
+   these get written on a build sheet anyway and saves a lot of table width.
+   Ranges that cross an octet boundary stay fully qualified. Exports always
+   carry both addresses in full. */
+function rng(a, b){
+  if(a == null) return "—";
+  const A = intToIp(a), B = intToIp(b);
+  const headA = A.slice(0, A.lastIndexOf("."));
+  const headB = B.slice(0, B.lastIndexOf("."));
+  return headA === headB ? A + " – ." + B.slice(headB.length + 1) : A + " – " + B;
+}
+
+function rowHtml(b){
+  /* Spare is measured against what the block was sized for, not the raw
+     request, so growth headroom shows up as a smaller spare rather than
+     silently inflating it. */
+  const spare = usableIn(b.size) - b.sized;
+  const loose = usableIn(b.size) > 0 && spare / usableIn(b.size) > 0.5;
+  const v = (b.vlan || "").trim();
+  const hosts = b.sized > b.need
+    ? `${fmt(b.need)} <span class="grew">&rarr; ${fmt(b.sized)}</span>`
+    : fmt(b.need);
+  return `<tr data-id="${b.id}">
+    <td class="num vlan ${v ? "" : "none"}">${v ? esc(v) : "—"}</td>
+    <td><div class="name-cell"><span class="tag" style="background:${b.color}"></span>${esc(b.name || "Parcel")}${b.pinned ? '<span class="pinned">PINNED</span>' : ""}</div></td>
+    <td>${intToIp(b.start)}/${prefixOf(b.size)}</td>
+    <td>${maskOf(prefixOf(b.size))}</td>
+    <td class="gw">${b.gateway == null ? "—" : intToIp(b.gateway)}</td>
+    <td class="pool ${b.staticStart == null ? "off" : ""}"${b.scaled ? ` title="Reservations scaled down to fit a /${prefixOf(b.size)}"` : ""}>${rng(b.staticStart, b.staticEnd)}${b.scaled ? ' <span class="adj">adj</span>' : ""}</td>
+    <td class="pool ${b.poolStart == null ? "off" : ""}">${b.poolStart == null ? (b.dhcp ? "—" : "no DHCP") : rng(b.poolStart, b.poolEnd)}</td>
+    <td class="pool ${b.resStart == null ? "off" : ""}">${rng(b.resStart, b.resEnd)}</td>
+    <td class="num">${hosts}</td>
+    <td class="num">${fmt(usableIn(b.size))}</td>
+    <td class="num spare ${loose ? "hot" : ""}">${fmt(spare)}</td></tr>`;
+}
+function tbodyHtml(r){
+  if(!r.placed.length) return `<tr><td colspan="11" class="empty">Nothing placed yet. Add a parcel and give it a host count.</td></tr>`;
+  return r.placed.map(rowHtml).join("");
+}
+function statsHtml(r){
+  if(!r.net) return "";
+  const p = PAL();
+  const allocated = r.placed.reduce((a,b) => a + b.size, 0);
+  const needed = r.placed.reduce((a,b) => a + b.need, 0);
+  const sized  = r.placed.reduce((a,b) => a + b.sized, 0);
+  const biggest = r.free.reduce((m,f) => Math.max(m, f.size), 0);
+  const pct = Math.round((allocated / r.net.size) * 1000) / 10;
+  const grow = r.growth > 0 ? `<small>sized for ${fmt(sized)}</small>` : "";
+  return `
+    <div class="stat" style="--c:${p[0]}"><div class="k">Supernet</div>
+      <div class="v">/${r.net.prefix}<small>${fmt(r.net.size)} addr</small></div></div>
+    <div class="stat" style="--c:${p[2]}"><div class="k">Allocated</div>
+      <div class="v">${pct}%<small>${fmt(allocated)}</small></div>
+      <div class="meter"><i style="width:${Math.min(100,pct)}%"></i></div></div>
+    <div class="stat" style="--c:${p[3]}"><div class="k">Hosts requested</div>
+      <div class="v">${fmt(needed)}${grow}</div></div>
+    <div class="stat" style="--c:${p[1]}"><div class="k">Free addresses</div>
+      <div class="v">${fmt(r.net.size - allocated)}</div></div>
+    <div class="stat" style="--c:${p[5]}"><div class="k">Largest free block</div>
+      <div class="v">${biggest ? "/" + prefixOf(biggest) : "—"}</div></div>`;
+}
+function freeHtml(r){
+  if(!r.free.length) return `<div class="empty">No free space left in the supernet.</div>`;
+  return r.free.map(f => `<div class="free-chip"><b>${intToIp(f.start)}/${prefixOf(f.size)}</b> · ${fmt(f.size)}</div>`).join("");
+}
+
+function buildPlat(r, svg){
+  svg.innerHTML = "";
+  if(!r.net) return;
+  const t = T();
+  let rows = 16;
+  while(rows > 1 && r.net.size / rows < 4) rows /= 2;
+  const perRow = r.net.size / rows;
+
+  const W = 1000, labelW = 100, padR = 6;
+  const trackW = W - labelW - padR;
+  const rowH = 30, gap = 6, top = 4;
+  svg.setAttribute("viewBox", `0 0 ${W} ${top + rows*(rowH+gap)}`);
+
+  const ns = "http://www.w3.org/2000/svg";
+  const el = (tag,a,txt) => {
+    const n = document.createElementNS(ns,tag);
+    for(const k in a) n.setAttribute(k,a[k]);
+    if(txt != null) n.textContent = txt;
+    return n;
+  };
+
+  for(let i = 0; i < rows; i++){
+    const y = top + i*(rowH+gap);
+    const rowStart = r.net.base + i*perRow;
+    svg.appendChild(el("text", { x:labelW-14, y:y+rowH/2+4, "text-anchor":"end",
+      "font-family":"IBM Plex Mono, monospace","font-size":11, fill:t.rowLabel }, intToIp(rowStart)));
+    svg.appendChild(el("rect", { x:labelW, y, width:trackW, height:rowH, rx:5, fill:t.track }));
+
+    for(const b of r.placed){
+      const s = Math.max(b.start, rowStart);
+      const e = Math.min(b.start + b.size, rowStart + perRow);
+      if(e <= s) continue;
+      const x = labelW + ((s - rowStart)/perRow)*trackW;
+      const w = ((e - s)/perRow)*trackW;
+      const ink = readableOn(b.color);
+
+      const rect = el("rect", { x, y, width:Math.max(w,1.5), height:rowH, fill:b.color, rx:4,
+        stroke: b.pinned ? t.pin : "none", "stroke-width": b.pinned ? 2 : 0, "data-id":b.id });
+      rect.dataset.pinned = b.pinned ? "1" : "0";
+      rect.appendChild(el("title", {}, `${b.name || "Parcel"}${b.vlan ? " · VLAN " + b.vlan : ""} — ${intToIp(b.start)}/${prefixOf(b.size)} · ${fmt(usableIn(b.size))} usable`));
+      svg.appendChild(rect);
+
+      if(w > 78 && b.start >= rowStart){
+        svg.appendChild(el("text", { x:x+9, y:y+13, "font-family":"Manrope, sans-serif",
+          "font-size":11.5, "font-weight":600, fill:ink, "pointer-events":"none" }, b.name || "Parcel"));
+        svg.appendChild(el("text", { x:x+9, y:y+25, "font-family":"IBM Plex Mono, monospace",
+          "font-size":10, fill:ink, opacity:.78, "pointer-events":"none" },
+          "/" + prefixOf(b.size) + (b.vlan ? "  ·  VLAN " + b.vlan : "")));
+      }
+    }
+  }
+  return rows + " rows × /" + prefixOf(perRow);
+}
+
+/* ============================ render ============================ */
+
+function renderTabs(){
+  const box = $("siteTabs");
+  box.innerHTML = "";
+  plan.sites.forEach(s => {
+    const n = parseCidr(s.supernet);
+    const tab = document.createElement("button");
+    tab.className = "tab" + (s.id === activeId ? " active" : "");
+    tab.innerHTML = `<span>${esc(s.name || "Untitled site")}</span>
+      <span class="cidr">${n ? intToIp(n.base) + "/" + n.prefix : "—"}</span>
+      ${plan.sites.length > 1 ? '<span class="x" role="button" aria-label="Remove site">&times;</span>' : ""}`;
+    tab.addEventListener("click", e => {
+      if(e.target.classList.contains("x")){
+        e.stopPropagation();
+        if(plan.sites.length < 2) return;
+        plan.sites = plan.sites.filter(x => x.id !== s.id);
+        if(activeId === s.id) activeId = plan.sites[0].id;
+        syncSiteInputs(); renderTabs(); renderEditor(); run();
+        toast("Site removed");
+        return;
+      }
+      activeId = s.id;
+      syncSiteInputs(); renderTabs(); renderEditor(); run();
+    });
+    box.appendChild(tab);
+  });
+}
+
+function syncSiteInputs(){
+  const s = activeSite();
+  $("company").value = plan.company;
+  $("siteName").value = s.name;
+  $("supernet").value = s.supernet;
+  $("allow31").checked = !!s.allow31;
+  $("orderMode").value = s.orderMode;
+  $("gwMode").value = s.gwMode;
+  $("growth").value = String(s.growth);
+  $("staticCount").value = s.staticCount;
+  $("tailCount").value = s.tailCount;
+}
+
+function renderEditor(){
+  const s = activeSite();
+  const box = $("rows");
+  const pal = PAL();
+  box.innerHTML = "";
+  s.parcels.forEach((p,i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "parcel";
+    wrap.style.setProperty("--pc", pal[i % pal.length]);
+    wrap.innerHTML = `
+      <div class="line1">
+        <input type="text" class="nm" data-f="name" value="${esc(p.name)}" placeholder="Parcel name" spellcheck="false">
+        <input type="number" data-f="hosts" value="${esc(p.hosts)}" min="0" step="1">
+        <button class="kill" data-f="del" title="Remove parcel" aria-label="Remove parcel">&times;</button>
+      </div>
+      <div class="line2">
+        <input type="text" class="mono" data-f="vlan" value="${esc(p.vlan || "")}" placeholder="VLAN" inputmode="numeric" spellcheck="false">
+        <input type="text" class="mono" data-f="pin" value="${esc(p.pin || "")}" placeholder="pin to a fixed range" spellcheck="false">
+        <label class="mini ${p.dhcp ? "on" : ""}"><input type="checkbox" data-f="dhcp" ${p.dhcp ? "checked" : ""}> DHCP</label>
+      </div>`;
+    wrap.querySelectorAll("[data-f]").forEach(elm => {
+      const f = elm.dataset.f;
+      if(f === "del"){
+        elm.addEventListener("click", () => { s.parcels.splice(i,1); renderEditor(); run(); });
+      } else if(f === "dhcp"){
+        elm.addEventListener("change", () => {
+          s.parcels[i].dhcp = elm.checked;
+          elm.parentElement.classList.toggle("on", elm.checked);
+          run();
+        });
+      } else {
+        elm.addEventListener("input", () => {
+          s.parcels[i][f] = f === "hosts" ? Number(elm.value) : elm.value;
+          run();
+        });
+      }
+    });
+    box.appendChild(wrap);
+  });
+  $("parcelCount").textContent = s.parcels.length ? s.parcels.length + " defined" : "";
+}
+
+function renderNotices(r){
+  const box = $("notices");
+  let html = "";
+  if(r.errors.length){
+    html += `<div class="notice"><b>Check these</b><ul>${
+      r.errors.map(e => `<li>${esc(e.text)}${e.fix ? `<button class="fixbtn" data-fix="${esc(e.fix)}">Use ${esc(e.fix)}</button>` : ""}</li>`).join("")
+    }</ul></div>`;
+  }
+  if(r.warnings && r.warnings.length){
+    html += `<div class="notice warn"><b>Worth a look</b><ul>${
+      r.warnings.map(w => `<li>${esc(w.text)}</li>`).join("")
+    }</ul></div>`;
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-fix]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      activeSite().supernet = btn.dataset.fix;
+      syncSiteInputs(); renderTabs(); run();
+    }));
+}
+
+function renderLegend(r){
+  const t = T();
+  $("lgAlloc").style.background = t.palette[0];
+  $("lgFree").style.background = t.track;
+  $("lgFree").style.border = "1px solid var(--border)";
+  $("lgPin").style.background = "transparent";
+  $("lgPin").style.border = "2px solid " + t.pin;
+  $("lgGrowth").textContent = r && r.growth > 0 ? `Blocks sized with ${r.growth}% growth headroom` : "";
+}
+
+function lightRow(id,on){
+  const tr = document.querySelector(`#tbody tr[data-id="${id}"]`);
+  if(tr) tr.classList.toggle("lit", on);
+}
+function lightBlocks(id,on){
+  const pin = T().pin;
+  document.querySelectorAll(`#plat rect[data-id="${id}"]`).forEach(rc => {
+    const pinned = rc.dataset.pinned === "1";
+    rc.setAttribute("stroke", on || pinned ? pin : "none");
+    rc.setAttribute("stroke-width", on ? 2.5 : (pinned ? 2 : 0));
+  });
+}
+
+function run(){
+  const r = allocate(activeSite());
+  lastResult = r;
+  renderNotices(r);
+  $("stats").innerHTML = statsHtml(r);
+  renderLegend(r);
+  $("platScale").textContent = buildPlat(r, $("plat")) || "";
+  $("thead").innerHTML = theadHtml();
+  $("tbody").innerHTML = tbodyHtml(r);
+  $("tbody").querySelectorAll("tr[data-id]").forEach(tr => {
+    const id = tr.dataset.id;
+    tr.addEventListener("mouseenter", () => lightBlocks(id, true));
+    tr.addEventListener("mouseleave", () => lightBlocks(id, false));
+  });
+  $("plat").querySelectorAll("rect[data-id]").forEach(rc => {
+    const id = rc.dataset.id;
+    rc.addEventListener("mouseenter", () => lightRow(id, true));
+    rc.addEventListener("mouseleave", () => lightRow(id, false));
+  });
+  $("freeList").innerHTML = freeHtml(r);
+  const total = r.free.reduce((a,f) => a + f.size, 0);
+  $("freeCount").textContent = r.free.length ? `${r.free.length} blocks · ${fmt(total)} addresses` : "";
+  renderTabs();
+}
+
+function applyTheme(next){
+  theme = next;
+  document.documentElement.setAttribute("data-theme", next);
+  renderEditor();
+  run();
+}
+
+/* ============================ export ============================ */
+
+function exportRows(r, withSite){
+  const full = (a,b) => a == null ? "" : intToIp(a) + " - " + intToIp(b);
+  return r.placed.map(b => {
+    const row = [
+      (b.vlan || "").trim(),
+      b.name || "Parcel",
+      intToIp(b.start) + "/" + prefixOf(b.size),
+      maskOf(prefixOf(b.size)),
+      b.gateway == null ? "" : intToIp(b.gateway),
+      full(b.staticStart, b.staticEnd),
+      b.poolStart == null ? (b.dhcp ? "" : "no DHCP") : full(b.poolStart, b.poolEnd),
+      full(b.resStart, b.resEnd),
+      b.size <= 2 ? "" : intToIp(b.start + b.size - 1),
+      String(b.need), String(b.sized), String(usableIn(b.size)),
+      String(usableIn(b.size) - b.sized)
+    ];
+    return withSite ? [r.site.name || "Site"].concat(row) : row;
+  });
+}
+
+function buildCsv(scope){
+  const all = scope === "all";
+  const sites = all ? plan.sites : [activeSite()];
+  const head = (all ? ["Site"] : []).concat(COLS);
+  const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v;
+
+  const meta = [];
+  const client = doc.client || plan.company;
+  if(client) meta.push("# " + client);
+  if(doc.ref) meta.push("# Ref: " + doc.ref);
+  if(doc.by) meta.push("# Prepared by: " + doc.by);
+  meta.push("# Generated: " + new Date().toISOString().slice(0,10));
+
+  const body = [];
+  for(const s of sites){
+    const r = allocate(s);
+    if(!all) meta.push("# Site: " + (s.name || "") + "  Supernet: " + s.supernet);
+    if(r.growth > 0) meta.push(`# ${all ? s.name + ": " : ""}sized with ${r.growth}% growth headroom`);
+    body.push(...exportRows(r, all).map(row => row.map(q).join(",")));
+  }
+  return meta.concat([head.join(",")], body).join("\r\n");
+}
+
+function buildPrintDoc(scope){
+  const host = $("printAll");
+  const all = scope === "all";
+  const sites = all ? plan.sites : [activeSite()];
+  const client = doc.client || plan.company;
+  const date = new Date().toLocaleDateString("en-US", { year:"numeric", month:"long", day:"numeric" });
+  const metaBits = [];
+  if(doc.ref) metaBits.push("Ref " + doc.ref);
+  if(doc.by) metaBits.push("Prepared by " + doc.by);
+  metaBits.push(date);
+
+  const prev = forceTheme;
+  forceTheme = "light";          // bake light colours into the printed copy
+  host.innerHTML = "";
+
+  sites.forEach((s, i) => {
+    const r = allocate(s);
+    const sec = document.createElement("section");
+    sec.className = "psite";
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("class","plat");
+    const scale = buildPlat(r, svg) || "";
+    const siteLabel = doc.site && !all ? doc.site : s.name;
+
+    sec.innerHTML = `
+      <div class="print-head">
+        <div>
+          <h1>Address allocation plan</h1>
+          <div class="pclient">${esc([client, siteLabel].filter(Boolean).join(" — "))}</div>
+        </div>
+        <div class="pright">
+          <div class="pn">${r.net ? intToIp(r.net.base) + "/" + r.net.prefix : "—"}</div>
+          <div class="pd">${esc(metaBits.join("  ·  "))}${all ? ` · site ${i+1} of ${sites.length}` : ""}</div>
+        </div>
+      </div>
+      ${i === 0 && doc.notes ? `<div class="pnotes">${esc(doc.notes)}</div>` : ""}
+      <div class="stats">${statsHtml(r)}</div>
+      <div class="card"><header><h2>Address plat</h2><span class="meta">${esc(scale)}</span></header>
+        <div class="plat-body" data-plat></div></div>
+      <div class="card"><header><h2>Allocation</h2></header>
+        <div class="tbl-scroll"><table><thead>${theadHtml()}</thead><tbody>${tbodyHtml(r)}</tbody></table></div></div>
+      <div class="card"><header><h2>Free blocks</h2></header>
+        <div class="free-list">${freeHtml(r)}</div></div>`;
+
+    sec.querySelector("[data-plat]").appendChild(svg);
+    host.appendChild(sec);
+  });
+
+  forceTheme = prev;
+}
+
+/* ============================ dialogs ============================ */
+
+let lastFocus = null;
+
+function openAbout(){
+  lastFocus = document.activeElement;
+  $("aboutModal").hidden = false;
+  $("aboutClose").focus();
+}
+function closeAbout(){
+  $("aboutModal").hidden = true;
+  if(lastFocus) lastFocus.focus();
+}
+
+function openDoc(format){
+  exportFormat = format;
+  lastFocus = document.activeElement;
+  const s = activeSite();
+  $("docTitle").textContent = format === "pdf" ? "Save as PDF" : "Download CSV";
+  $("docSub").textContent = format === "pdf"
+    ? "These details appear in the header of the PDF."
+    : "These details are written as comment lines at the top of the CSV.";
+  $("docGo").textContent = format === "pdf" ? "Generate PDF" : "Download CSV";
+  $("dScope").value = plan.sites.length > 1 ? $("dScope").value : "site";
+  $("dClient").value = doc.client || plan.company;
+  $("dSite").value = doc.site || s.name;
+  $("dBy").value = doc.by;
+  $("dRef").value = doc.ref;
+  $("dNotes").value = doc.notes;
+  scopeChanged();
+  $("docModal").hidden = false;
+  $("dClient").focus();
+}
+function closeDoc(){
+  $("docModal").hidden = true;
+  if(lastFocus) lastFocus.focus();
+}
+function scopeChanged(){
+  const all = $("dScope").value === "all";
+  $("dSite").disabled = all;
+  $("dSite").value = all ? "All sites" : (doc.site || activeSite().name);
+}
+
+function readDocFields(){
+  doc.client = $("dClient").value.trim();
+  doc.site   = $("dScope").value === "all" ? "" : $("dSite").value.trim();
+  doc.by     = $("dBy").value.trim();
+  doc.ref    = $("dRef").value.trim();
+  doc.notes  = $("dNotes").value.trim();
+}
+
+function doExport(){
+  readDocFields();
+  const scope = $("dScope").value;
+  closeDoc();
+
+  if(exportFormat === "csv"){
+    const tag = (doc.client || plan.company || activeSite().name || "plan")
+      .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40) || "plan";
+    download(`plat-${tag}${scope === "all" ? "-all-sites" : ""}.csv`,
+             buildCsv(scope), "text/csv;charset=utf-8");
+    toast(scope === "all" ? `CSV downloaded · ${plan.sites.length} sites` : "CSV downloaded");
+    return;
+  }
+
+  buildPrintDoc(scope);
+  setTimeout(() => window.print(), 60);
+}
+
+/* Ctrl+P bypasses the dialog, so make sure there's something to print. */
+window.addEventListener("beforeprint", () => {
+  if(!$("printAll").children.length) buildPrintDoc("site");
+});
+window.addEventListener("afterprint", () => { $("printAll").innerHTML = ""; });
+
+/* ============================ files ============================ */
+
+const PLAN_VERSION = 2;
+let toastTimer = null;
+
+function toast(msg, bad){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.toggle("bad", !!bad);
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+function download(filename, text, mime){
+  const blob = new Blob([text], { type:mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 0);
+}
+function copyText(text, btn){
+  const done = () => { const old = btn.textContent; btn.textContent = "Copied"; setTimeout(() => btn.textContent = old, 1200); };
+  if(navigator.clipboard && window.isSecureContext)
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  else fallbackCopy(text, done);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+function currentPlan(){
+  return {
+    app:"plat", version:PLAN_VERSION, savedAt:new Date().toISOString(),
+    company: plan.company,
+    document: { client:doc.client, site:doc.site, by:doc.by, ref:doc.ref, notes:doc.notes },
+    sites: plan.sites.map(s => ({
+      name:s.name, supernet:s.supernet, allow31:!!s.allow31,
+      orderMode:s.orderMode, gwMode:s.gwMode, growth:Number(s.growth)||0,
+      staticCount:Number(s.staticCount)||0, tailCount:Number(s.tailCount)||0,
+      parcels: s.parcels.map(p => ({
+        name:p.name||"", vlan:(p.vlan||"").trim(),
+        hosts:Math.max(0, Number(p.hosts)||0), pin:(p.pin||"").trim(), dhcp:p.dhcp !== false
+      }))
+    }))
+  };
+}
+
+/* Plan files are untrusted input. Coerce, strip control characters, cap length. */
+function clean(v, max){
+  return String(v == null ? "" : v).replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, max);
+}
+function pick(v, allowed, fallback){
+  const c = clean(v, 12);
+  return allowed.includes(c) ? c : fallback;
+}
+function readParcels(arr){
+  if(!Array.isArray(arr)) return [];
+  return arr.slice(0, 250).map(p => {
+    const o = (p && typeof p === "object") ? p : {};
+    return {
+      id: ++uid,
+      name: clean(o.name, 60),
+      vlan: clean(o.vlan, 6),
+      hosts: Math.min(Math.max(0, Math.floor(Number(o.hosts) || 0)), 16777216),
+      pin: clean(o.pin, 32),
+      dhcp: o.dhcp !== false
+    };
+  });
+}
+function readSite(o){
+  const s = (o && typeof o === "object") ? o : {};
+  const sn = clean(s.supernet, 32);
+  return {
+    id: ++uid,
+    name: clean(s.name, 60) || "Untitled site",
+    supernet: parseCidr(sn) ? sn : "10.0.0.0/16",
+    allow31: s.allow31 === true,
+    orderMode: pick(s.orderMode, ["size","list"], "size"),
+    gwMode: pick(s.gwMode, ["first","last","none"], "first"),
+    growth: Math.min(Math.max(0, Math.floor(Number(s.growth) || 0)), 500),
+    staticCount: Math.min(Math.max(0, Math.floor(Number(s.staticCount) || 0)), 4096),
+    tailCount: Math.min(Math.max(0, Math.floor(Number(s.tailCount) || 0)), 4096),
+    parcels: readParcels(s.parcels)
+  };
+}
+
+function loadPlan(raw){
+  let d;
+  try { d = JSON.parse(raw); }
+  catch(e){ throw new Error("That file isn't valid JSON."); }
+  if(!d || typeof d !== "object" || Array.isArray(d)) throw new Error("That doesn't look like a Plat plan.");
+  if(d.app && d.app !== "plat") throw new Error("That file was saved by a different tool.");
+
+  let sites;
+  if(Array.isArray(d.sites) && d.sites.length){
+    sites = d.sites.slice(0, 40).map(readSite);
+  } else if(Array.isArray(d.parcels)){
+    /* version 1 files were a single unnamed site */
+    sites = [ readSite({ name:"Site 1", supernet:d.supernet, allow31:d.allow31,
+      orderMode:d.orderMode, gwMode:d.gwMode, parcels:d.parcels }) ];
+  } else {
+    throw new Error("No sites or parcels found in that file.");
+  }
+
+  plan = { company: clean(d.company, 120), sites };
+  activeId = plan.sites[0].id;
+
+  const dd = (d.document && typeof d.document === "object") ? d.document : {};
+  doc.client = clean(dd.client, 120);
+  doc.site   = clean(dd.site, 120);
+  doc.by     = clean(dd.by, 120);
+  doc.ref    = clean(dd.ref, 120);
+  doc.notes  = clean(dd.notes, 600);
+
+  syncSiteInputs();
+  renderEditor();
+  run();
+  return sites.length;
+}
+
+function readPlanFile(file){
+  if(!file) return;
+  if(file.size > 2 * 1024 * 1024){ toast("That file is too big to be a plan.", true); return; }
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const n = loadPlan(fr.result);
+      toast(`Opened ${file.name} · ${n} site${n === 1 ? "" : "s"}`);
+    } catch(err){
+      toast(err.message || "Couldn't read that file.", true);
+    }
+  };
+  fr.onerror = () => toast("Couldn't read that file.", true);
+  fr.readAsText(file);
+}
+
+/* ============================ wiring ============================ */
+
+$("themeBtn").addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
+$("aboutBtn").addEventListener("click", openAbout);
+$("aboutLink").addEventListener("click", openAbout);
+$("aboutClose").addEventListener("click", closeAbout);
+$("aboutModal").addEventListener("mousedown", e => { if(e.target === $("aboutModal")) closeAbout(); });
+
+$("pdfBtn").addEventListener("click", () => openDoc("pdf"));
+$("csvBtn").addEventListener("click", () => openDoc("csv"));
+$("docCancel").addEventListener("click", closeDoc);
+$("docGo").addEventListener("click", doExport);
+$("dScope").addEventListener("change", scopeChanged);
+$("docModal").addEventListener("mousedown", e => { if(e.target === $("docModal")) closeDoc(); });
+
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  if(!$("docModal").hidden) closeDoc();
+  else if(!$("aboutModal").hidden) closeAbout();
+});
+
+$("company").addEventListener("input", e => { plan.company = e.target.value; });
+$("siteName").addEventListener("input", e => { activeSite().name = e.target.value; renderTabs(); });
+$("supernet").addEventListener("input", e => { activeSite().supernet = e.target.value; run(); });
+$("allow31").addEventListener("change", e => { activeSite().allow31 = e.target.checked; run(); });
+$("orderMode").addEventListener("change", e => { activeSite().orderMode = e.target.value; run(); });
+$("gwMode").addEventListener("change", e => { activeSite().gwMode = e.target.value; run(); });
+$("growth").addEventListener("change", e => { activeSite().growth = Number(e.target.value) || 0; run(); });
+$("staticCount").addEventListener("input", e => { activeSite().staticCount = Number(e.target.value) || 0; run(); });
+$("tailCount").addEventListener("input", e => { activeSite().tailCount = Number(e.target.value) || 0; run(); });
+
+$("addSiteBtn").addEventListener("click", () => {
+  const s = newSite("Site " + (plan.sites.length + 1), "10." + (plan.sites.length * 10 + 30) + ".0.0/16", [
+    newParcel("Data","10",100),
+    newParcel("Voice","30",50),
+    newParcel("Management","99",10)
+  ]);
+  plan.sites.push(s);
+  activeId = s.id;
+  syncSiteInputs(); renderEditor(); run();
+  $("siteName").focus(); $("siteName").select();
+});
+
+$("addBtn").addEventListener("click", () => {
+  activeSite().parcels.push(newParcel("", "", 50));
+  renderEditor(); run();
+  const names = $("rows").querySelectorAll('input[data-f="name"]');
+  if(names.length) names[names.length-1].focus();
+});
+$("clearBtn").addEventListener("click", () => { activeSite().parcels = []; renderEditor(); run(); });
+
+$("mdBtn").addEventListener("click", e => {
+  if(!lastResult) return;
+  const md = ["| " + COLS.join(" | ") + " |", "| " + COLS.map(() => "---").join(" | ") + " |"]
+    .concat(exportRows(lastResult, false).map(r => "| " + r.join(" | ") + " |")).join("\n");
+  copyText(md, e.currentTarget);
+});
+
+$("savePlanBtn").addEventListener("click", () => {
+  const p = currentPlan();
+  const tag = (plan.company || activeSite().name || "plan")
+    .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40) || "plan";
+  download(`plat-${tag}.json`, JSON.stringify(p, null, 2), "application/json");
+  toast(`Plan saved · ${plan.sites.length} site${plan.sites.length === 1 ? "" : "s"}`);
+});
+$("openPlanBtn").addEventListener("click", () => $("planFile").click());
+$("planFile").addEventListener("change", e => {
+  readPlanFile(e.target.files && e.target.files[0]);
+  e.target.value = "";
+});
+
+let dragDepth = 0;
+window.addEventListener("dragenter", e => {
+  if(!e.dataTransfer || !Array.from(e.dataTransfer.types).includes("Files")) return;
+  e.preventDefault();
+  if(++dragDepth === 1) $("dropzone").classList.add("on");
+});
+window.addEventListener("dragover", e => {
+  if(e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files")) e.preventDefault();
+});
+window.addEventListener("dragleave", () => {
+  if(--dragDepth <= 0){ dragDepth = 0; $("dropzone").classList.remove("on"); }
+});
+window.addEventListener("drop", e => {
+  if(!e.dataTransfer || !e.dataTransfer.files.length) return;
+  e.preventDefault();
+  dragDepth = 0;
+  $("dropzone").classList.remove("on");
+  readPlanFile(e.dataTransfer.files[0]);
+});
+
+syncSiteInputs();
+applyTheme(theme);
+</script>
+</body>
+</html>

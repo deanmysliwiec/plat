@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Goes at your domain root, not in the tool folder.
+     Replace example.com with the URL you actually serve Plat from. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://domain.com/plat/</loc>
-    <lastmod>2026-08-28</lastmod>
+    <loc>https://example.com/plat/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

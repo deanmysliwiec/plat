@@ -164,8 +164,10 @@ html[data-theme="dark"] .moon{display:none}  html[data-theme="dark"] .sun{displa
 .tab:hover{color:var(--ink-2);background:var(--accent-soft)}
 .tab.active{background:var(--surface);border-color:var(--border);color:var(--ink)}
 .tab .cidr{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-3);font-weight:400}
-.tab .x{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;
-  font-size:14px;line-height:1;color:var(--ink-3);opacity:.6}
+.tab{user-select:none}
+.tab .x{width:17px;height:17px;border-radius:4px;display:grid;place-items:center;
+  font-size:14px;line-height:1;color:var(--ink-3);opacity:.65;border:none;background:none;
+  cursor:pointer;padding:0;font-family:inherit}
 .tab .x:hover{background:var(--alert);color:#fff;opacity:1}
 /* Same padding, line-height, border and negative margin as .tab, so its height
    is identical by construction rather than by matching a fixed pixel value. */
@@ -237,6 +239,20 @@ html[data-theme="dark"] .btn:not(.ghost){color:#0A0F1E}
 html[data-theme="dark"] .btn.ghost{color:var(--ink-2)}
 .btn.ghost:hover{border-color:var(--accent);color:var(--accent);background:var(--surface)}
 .btn.sm{padding:7px 12px;font-size:12.5px}
+.btn.danger{background:var(--alert);color:#fff;border-color:var(--alert)}
+html[data-theme="dark"] .btn.danger{color:#0A0F1E}
+.btn.danger:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.savepill{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;
+  color:var(--ink-3);border:1px solid var(--border);background:var(--surface);
+  border-radius:999px;padding:9px 14px;white-space:nowrap}
+.savepill .dot{width:7px;height:7px;border-radius:50%;background:var(--ink-3);flex:none}
+.savepill.ok{color:var(--ink-2)}
+.savepill.ok .dot{background:#10B981}
+.savepill.pending .dot{background:var(--warn);animation:savepulse 1s ease-in-out infinite}
+.savepill.off{color:var(--warn);border-color:var(--warn-border)}
+.savepill.off .dot{background:var(--warn)}
+@keyframes savepulse{0%,100%{opacity:1}50%{opacity:.25}}
 .btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}
 .settings{margin-top:17px;padding-top:16px;border-top:1px solid var(--border-2);
   display:flex;flex-direction:column;gap:13px}
@@ -282,7 +298,9 @@ tbody tr{transition:background .1s}
 tbody tr:hover,tbody tr.lit{background:var(--accent-soft)}
 td.num,th.num{text-align:right}
 .tag{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:9px;flex:none}
-.name-cell{font-family:"Manrope",sans-serif;font-size:14px;font-weight:600;display:flex;align-items:center}
+.name-cell{font-family:"Manrope",sans-serif;font-size:14px;font-weight:600;
+  display:flex;align-items:flex-start}
+.name-cell .tag{margin-top:5px}
 .vlan{font-weight:500} .vlan.none{color:var(--ink-3)}
 .gw{color:var(--accent);font-weight:500}
 .pool{color:var(--ink-2)} .pool.off{color:var(--ink-3)}
@@ -346,7 +364,7 @@ td.num,th.num{text-align:right}
   background:var(--ink);color:var(--bg);padding:12px 19px;border-radius:9px;
   font-size:13.5px;font-weight:600;box-shadow:0 12px 34px rgba(0,0,0,.32);
   opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:60;max-width:80vw}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 .toast.bad{background:var(--alert);color:#fff}
 .dropzone{position:fixed;inset:0;z-index:70;display:none;place-items:center;
   background:rgba(6,10,22,.7);backdrop-filter:blur(3px)}
@@ -361,6 +379,39 @@ td.num,th.num{text-align:right}
 @media (max-width:760px){.foot-grid{grid-template-columns:1fr;gap:22px}}
 @media (max-width:560px){.stats{grid-template-columns:1fr}.wrap{padding:20px 16px 60px}
   .two{grid-template-columns:1fr}#company,#siteName{width:100%}}
+
+
+/* --- accessibility --- */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab:focus-visible{outline-offset:-2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* --- parcel notes --- */
+.line3{margin-top:7px}
+.line3 input{width:100%;font-size:11.5px;padding:6px 10px;color:var(--ink-2);background:var(--field)}
+.nwrap{display:flex;flex-direction:column;min-width:0}
+.pnote{font-family:"Manrope",sans-serif;font-size:11px;font-weight:400;color:var(--ink-3);
+  margin-top:2px;white-space:normal;max-width:30ch;line-height:1.35}
+
+/* --- toast action --- */
+.toast button{margin-left:15px;background:none;border:1px solid currentColor;color:inherit;
+  border-radius:6px;padding:3px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.toast button:hover{background:rgba(255,255,255,.14)}
+
+/* --- config export --- */
+.cfgout{font-family:"IBM Plex Mono",monospace;font-size:11.5px;line-height:1.5;
+  background:var(--field);border:1px solid var(--border);border-radius:8px;padding:12px;
+  max-height:260px;overflow:auto;white-space:pre;color:var(--ink-2);margin:0}
+.cfgnote{font-size:12px;color:var(--ink-3);line-height:1.5}
+
+/* --- templates --- */
+.tpl{display:grid;gap:9px}
+.tplbtn{text-align:left;padding:12px 14px;border:1px solid var(--border);border-radius:9px;
+  background:var(--field);cursor:pointer;transition:.14s;font-family:inherit;color:var(--ink)}
+.tplbtn:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tplbtn b{display:block;font-size:14px;font-weight:700}
+.tplbtn small{display:block;font-size:12px;color:var(--ink-2);margin-top:3px;line-height:1.45}
 
 /* ================= PRINT ================= */
 @page{size:landscape;margin:11mm}
@@ -408,7 +459,7 @@ td.num,th.num{text-align:right}
   .psite h3.ptitle{font-size:12pt;margin:0 0 8px;font-weight:800}
   *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 </style>
 </head>
 <body>
@@ -427,6 +478,7 @@ td.num,th.num{text-align:right}
           <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.4v2.3M12 19.3v2.3M4.2 4.2l1.7 1.7M18.1 18.1l1.7 1.7M2.4 12h2.3M19.3 12h2.3M4.2 19.8l1.7-1.7M18.1 5.9l1.7-1.7"/></svg>
         </button>
         <button class="btn ghost" id="aboutBtn">About</button>
+        <button class="btn ghost" id="cfgBtn">Config</button>
         <button class="btn ghost" id="pdfBtn">Save as PDF</button>
         <button class="btn" id="csvBtn">Download CSV</button>
       </div>
@@ -437,14 +489,17 @@ td.num,th.num{text-align:right}
         <label for="company">Company</label>
         <input type="text" id="company" placeholder="Client or organisation name" spellcheck="false">
       </div>
+      <div class="savepill" id="saveStatus" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span><span id="saveText">Autosave on</span>
+      </div>
     </div>
 
-    <div class="sitebar no-print" id="siteBarWrap">
-      <div class="tabs" id="siteTabs"></div>
+    <div class="sitebar no-print">
+      <div class="tabs" id="siteTabs" role="tablist" aria-label="Sites in this plan"></div>
       <button class="tabadd" id="addSiteBtn" title="Add a site" aria-label="Add a site">+</button>
     </div>
 
-    <div class="planbar no-print">
+    <div class="planbar no-print" id="sitePanel" role="tabpanel" aria-label="Site settings">
       <div class="field">
         <label for="siteName">Site name</label>
         <input type="text" id="siteName" placeholder="Head office" spellcheck="false">
@@ -454,6 +509,8 @@ td.num,th.num{text-align:right}
         <input type="text" id="supernet" spellcheck="false" autocomplete="off">
       </div>
       <label class="toggle"><input type="checkbox" id="allow31"> Use /31 for point-to-point</label>
+      <button class="btn ghost" id="dupSiteBtn">Duplicate site</button>
+      <button class="btn ghost" id="tplBtn">Templates</button>
     </div>
 
     <div class="stats" id="stats"></div>
@@ -467,7 +524,7 @@ td.num,th.num{text-align:right}
           <div class="rows" id="rows"></div>
           <div class="btn-row">
             <button class="btn" id="addBtn">Add parcel</button>
-            <button class="btn ghost" id="clearBtn">Clear all</button>
+            <button class="btn ghost" id="clearBtn">Clear parcels</button>
           </div>
           <div class="settings">
             <div>
@@ -515,6 +572,7 @@ td.num,th.num{text-align:right}
               <div class="btn-row" style="margin-top:0">
                 <button class="btn ghost sm" id="savePlanBtn">Save plan</button>
                 <button class="btn ghost sm" id="openPlanBtn">Open plan</button>
+                <button class="btn ghost sm" id="clearAllBtn">Clear everything</button>
               </div>
             </div>
             <input type="file" id="planFile" accept="application/json,.json" hidden>
@@ -542,7 +600,7 @@ td.num,th.num{text-align:right}
             <span class="meta no-print"><button class="btn ghost sm" id="mdBtn">Copy Markdown</button></span>
           </header>
           <div class="tbl-scroll">
-            <table id="tbl"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+            <table id="tbl"><caption class="sr-only">Allocated subnets for the selected site</caption><thead id="thead"></thead><tbody id="tbody"></tbody></table>
           </div>
         </section>
 
@@ -638,6 +696,94 @@ td.num,th.num{text-align:right}
     <footer>
       <button class="btn ghost" id="docCancel">Cancel</button>
       <button class="btn" id="docGo">Generate</button>
+    </footer>
+  </div>
+</div>
+
+<div class="backdrop no-print" id="cfgModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+    <header>
+      <h3 id="cfgTitle">Generate config</h3>
+      <p>Built from the allocation. Read it before you paste it into anything.</p>
+    </header>
+    <div class="body">
+      <div class="two">
+        <div>
+          <label for="cfgPlatform">Platform</label>
+          <select id="cfgPlatform">
+            <option value="cisco">Cisco IOS</option>
+            <option value="fortigate">FortiGate</option>
+            <option value="windows">Windows DHCP (netsh)</option>
+          </select>
+        </div>
+        <div>
+          <label for="cfgScope">Sites</label>
+          <select id="cfgScope">
+            <option value="site">This site only</option>
+            <option value="all">Every site</option>
+          </select>
+        </div>
+      </div>
+      <div class="two">
+        <div><label for="cfgDns">DNS servers</label><input type="text" id="cfgDns" placeholder="10.20.0.10, 10.20.0.11"></div>
+        <div><label for="cfgDomain">Domain</label><input type="text" id="cfgDomain" placeholder="corp.local"></div>
+      </div>
+      <div id="cfgExtraWrap">
+        <label for="cfgExtra" id="cfgExtraLabel">Parent interface</label>
+        <input type="text" id="cfgExtra" placeholder="internal">
+      </div>
+      <pre class="cfgout" id="cfgOut" tabindex="0" aria-label="Generated configuration"></pre>
+      <div class="cfgnote" id="cfgNote"></div>
+    </div>
+    <footer>
+      <button class="btn ghost" id="cfgClose">Close</button>
+      <button class="btn ghost" id="cfgCopy">Copy</button>
+      <button class="btn" id="cfgDownload">Download</button>
+    </footer>
+  </div>
+</div>
+
+<div class="backdrop no-print" id="tplModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tplTitle">
+    <header>
+      <h3 id="tplTitle">Start from a template</h3>
+      <p>This replaces the whole plan. You can undo it straight after.</p>
+    </header>
+    <div class="body"><div class="tpl" id="tplList"></div></div>
+    <footer><button class="btn ghost" id="tplCancel">Cancel</button></footer>
+  </div>
+</div>
+
+<div class="backdrop no-print" id="confirmModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <header>
+      <h3 id="confirmTitle"></h3>
+      <p id="confirmBody"></p>
+    </header>
+    <footer>
+      <button class="btn ghost" id="confirmCancel">Cancel</button>
+      <button class="btn danger" id="confirmGo">Remove</button>
+    </footer>
+  </div>
+</div>
+
+<div class="backdrop no-print" id="clearModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="clearTitle">
+    <header>
+      <h3 id="clearTitle">Clear everything</h3>
+      <p>Removes every site, every parcel, the document details and the autosaved copy
+      held in this browser. Save the plan first if you might want it back.</p>
+    </header>
+    <div class="body">
+      <div>
+        <label for="clearConfirm">Type CLEAR to confirm</label>
+        <input type="text" id="clearConfirm" placeholder="CLEAR" spellcheck="false"
+               autocomplete="off" autocapitalize="characters">
+      </div>
+    </div>
+    <footer>
+      <button class="btn ghost" id="clearCancel">Cancel</button>
+      <button class="btn danger" id="clearGo" disabled>Clear everything</button>
     </footer>
   </div>
 </div>
@@ -754,14 +900,15 @@ function readableOn(hex){
 let uid = 0;
 const $ = id => document.getElementById(id);
 
-function newParcel(name, vlan, hosts, pin){
-  return { id:++uid, name:name||"", vlan:vlan||"", hosts:hosts||0, pin:pin||"", dhcp:true };
+function newParcel(name, vlan, hosts, pin, notes){
+  return { id:++uid, name:name||"", vlan:vlan||"", hosts:hosts||0,
+           pin:pin||"", notes:notes||"", dhcp:true };
 }
 function newSite(name, supernet, parcels){
   return {
     id: ++uid,
     name: name || "New site",
-    supernet: supernet || "10.0.0.0/16",
+    supernet: supernet || "10.10.0.0/22",
     allow31: false, orderMode:"size", gwMode:"first",
     growth: 0, staticCount: 9, tailCount: 5,
     parcels: parcels || [ newParcel("Corp data","10",100) ]
@@ -770,10 +917,11 @@ function newSite(name, supernet, parcels){
 
 let plan = {
   company: "",
-  sites: [ newSite("Head office", "10.20.0.0/16", [
+  sites: [ newSite("Head office", "10.20.0.0/20", [
     newParcel("Corp data","10",500),
-    newParcel("Wireless guest","20",1000),
-    newParcel("Voice","30",250),
+    newParcel("Wireless corp","30",400),
+    newParcel("Wireless guest","31",250,"","Internet only, no route to internal"),
+    newParcel("Voice","20",250),
     newParcel("Servers","40",60),
     newParcel("Printers","50",30),
     newParcel("Management","99",20),
@@ -949,7 +1097,7 @@ function allocate(site){
 /* ============================ markup builders ============================ */
 
 const COLS = ["VLAN","Parcel","Network","Mask","Gateway","Static (low)","DHCP pool","Static (high)",
-              "Broadcast","Hosts","Sized for","Usable","Spare"];
+              "Broadcast","Hosts","Sized for","Usable","Spare","Notes"];
 
 function theadHtml(){
   return `<tr>
@@ -984,7 +1132,7 @@ function rowHtml(b){
     : fmt(b.need);
   return `<tr data-id="${b.id}">
     <td class="num vlan ${v ? "" : "none"}">${v ? esc(v) : "—"}</td>
-    <td><div class="name-cell"><span class="tag" style="background:${b.color}"></span>${esc(b.name || "Parcel")}${b.pinned ? '<span class="pinned">PINNED</span>' : ""}</div></td>
+    <td><div class="name-cell"><span class="tag" style="background:${b.color}"></span><span class="nwrap"><span>${esc(b.name || "Parcel")}${b.pinned ? '<span class="pinned">PINNED</span>' : ""}</span>${b.notes ? `<span class="pnote">${esc(b.notes)}</span>` : ""}</span></div></td>
     <td>${intToIp(b.start)}/${prefixOf(b.size)}</td>
     <td>${maskOf(prefixOf(b.size))}</td>
     <td class="gw">${b.gateway == null ? "—" : intToIp(b.gateway)}</td>
@@ -1085,28 +1233,47 @@ function buildPlat(r, svg){
 function renderTabs(){
   const box = $("siteTabs");
   box.innerHTML = "";
-  plan.sites.forEach(s => {
+  plan.sites.forEach((s, i) => {
     const n = parseCidr(s.supernet);
-    const tab = document.createElement("button");
-    tab.className = "tab" + (s.id === activeId ? " active" : "");
+    const active = s.id === activeId;
+    const tab = document.createElement("div");
+    tab.className = "tab" + (active ? " active" : "");
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-selected", active ? "true" : "false");
+    tab.setAttribute("aria-controls", "sitePanel");
+    tab.tabIndex = active ? 0 : -1;      // roving tabindex: one stop for the group
+    tab.dataset.idx = i;
     tab.innerHTML = `<span>${esc(s.name || "Untitled site")}</span>
-      <span class="cidr">${n ? intToIp(n.base) + "/" + n.prefix : "—"}</span>
-      ${plan.sites.length > 1 ? '<span class="x" role="button" aria-label="Remove site">&times;</span>' : ""}`;
-    tab.addEventListener("click", e => {
-      if(e.target.classList.contains("x")){
-        e.stopPropagation();
-        if(plan.sites.length < 2) return;
-        plan.sites = plan.sites.filter(x => x.id !== s.id);
-        if(activeId === s.id) activeId = plan.sites[0].id;
-        syncSiteInputs(); renderTabs(); renderEditor(); run();
-        toast("Site removed");
-        return;
-      }
-      activeId = s.id;
-      syncSiteInputs(); renderTabs(); renderEditor(); run();
-    });
+      <span class="cidr">${n ? intToIp(n.base) + "/" + n.prefix : "—"}</span>`;
+    if(plan.sites.length > 1){
+      const x = document.createElement("button");
+      x.type = "button";
+      x.className = "x";
+      x.setAttribute("aria-label", `Remove site ${s.name || "untitled"}`);
+      x.innerHTML = "&times;";
+      x.addEventListener("click", e => { e.stopPropagation(); removeSite(s.id); });
+      tab.appendChild(x);
+    }
+    tab.addEventListener("click", () => selectSite(s.id));
+    tab.addEventListener("keydown", e => onTabKey(e, i));
     box.appendChild(tab);
   });
+}
+
+function onTabKey(e, i){
+  const last = plan.sites.length - 1;
+  let to = null;
+  if(e.key === "ArrowRight") to = i >= last ? 0 : i + 1;
+  else if(e.key === "ArrowLeft") to = i <= 0 ? last : i - 1;
+  else if(e.key === "Home") to = 0;
+  else if(e.key === "End") to = last;
+  else if(e.key === "Enter" || e.key === " "){ e.preventDefault(); selectSite(plan.sites[i].id); return; }
+  else if(e.key === "Delete"){ e.preventDefault(); removeSite(plan.sites[i].id); return; }
+  else return;
+  e.preventDefault();
+  selectSite(plan.sites[to].id);
+  const el = $("siteTabs").querySelector(`[data-idx="${to}"]`);
+  if(el) el.focus();
 }
 
 function syncSiteInputs(){
@@ -1141,11 +1308,17 @@ function renderEditor(){
         <input type="text" class="mono" data-f="vlan" value="${esc(p.vlan || "")}" placeholder="VLAN" inputmode="numeric" spellcheck="false">
         <input type="text" class="mono" data-f="pin" value="${esc(p.pin || "")}" placeholder="pin to a fixed range" spellcheck="false">
         <label class="mini ${p.dhcp ? "on" : ""}"><input type="checkbox" data-f="dhcp" ${p.dhcp ? "checked" : ""}> DHCP</label>
+      </div>
+      <div class="line3">
+        <input type="text" data-f="notes" value="${esc(p.notes || "")}" placeholder="notes (optional)" spellcheck="true">
       </div>`;
     wrap.querySelectorAll("[data-f]").forEach(elm => {
       const f = elm.dataset.f;
       if(f === "del"){
-        elm.addEventListener("click", () => { s.parcels.splice(i,1); renderEditor(); run(); });
+        elm.addEventListener("click", () => {
+          const nm = s.parcels[i].name || "parcel";
+          destructive(`Removed "${nm}"`, () => { s.parcels.splice(i,1); renderEditor(); run(); });
+        });
       } else if(f === "dhcp"){
         elm.addEventListener("change", () => {
           s.parcels[i].dhcp = elm.checked;
@@ -1231,6 +1404,7 @@ function run(){
   const total = r.free.reduce((a,f) => a + f.size, 0);
   $("freeCount").textContent = r.free.length ? `${r.free.length} blocks · ${fmt(total)} addresses` : "";
   renderTabs();
+  scheduleSave();
 }
 
 function applyTheme(next){
@@ -1256,7 +1430,7 @@ function exportRows(r, withSite){
       full(b.resStart, b.resEnd),
       b.size <= 2 ? "" : intToIp(b.start + b.size - 1),
       String(b.need), String(b.sized), String(usableIn(b.size)),
-      String(usableIn(b.size) - b.sized)
+      String(usableIn(b.size) - b.sized), b.notes || ""
     ];
     return withSite ? [r.site.name || "Site"].concat(row) : row;
   });
@@ -1337,9 +1511,344 @@ function buildPrintDoc(scope){
   forceTheme = prev;
 }
 
+/* ============================ undo ============================ */
+
+/* One level deep on purpose. It exists to catch a misclick on a delete, not to
+   be an edit history. Snapshots go through the same serialiser as plan files,
+   so anything that survives a save survives an undo. */
+let undoSnap = null;
+
+function pushUndo(){
+  undoSnap = { data: currentPlan(), idx: plan.sites.findIndex(s => s.id === activeId) };
+}
+function undo(){
+  if(!undoSnap) return;
+  const { data, idx } = undoSnap;
+  undoSnap = null;
+  applyPlanObject(data, data.sites.map(readSite));
+  const target = plan.sites[Math.min(Math.max(idx, 0), plan.sites.length - 1)];
+  if(target){ activeId = target.id; syncSiteInputs(); renderEditor(); run(); }
+  toast("Restored");
+}
+function destructive(msg, fn){
+  pushUndo();
+  fn();
+  toast(msg, false, "Undo", undo);
+}
+
+/* ============================ sites ============================ */
+
+function selectSite(id){
+  activeId = id;
+  syncSiteInputs(); renderEditor(); run();
+}
+function removeSite(id){
+  if(plan.sites.length < 2) return;
+  const s = plan.sites.find(x => x.id === id);
+  if(!s) return;
+  const label = s.name || "this site";
+  const n = s.parcels.length;
+  askConfirm(
+    `Remove "${label}"?`,
+    `${n} parcel${n === 1 ? "" : "s"} planned in this site will go with it. You can undo straight afterwards.`,
+    "Remove site",
+    () => destructive(`Removed "${label}"`, () => {
+      plan.sites = plan.sites.filter(x => x.id !== id);
+      if(activeId === id) activeId = plan.sites[0].id;
+      syncSiteInputs(); renderEditor(); run();
+    })
+  );
+}
+
+/* Clone a site onto the next free block of the same size, so the copy doesn't
+   immediately trip the overlap warning. */
+function nextFreeSupernet(from){
+  const n = parseCidr(from);
+  if(!n) return from;
+  const taken = plan.sites.map(s => parseCidr(s.supernet)).filter(Boolean);
+  for(let i = 1; i <= 64; i++){
+    const base = n.base + n.size * i;
+    if(base + n.size > 4294967296) break;
+    if(!taken.some(t => rangesOverlap(base, n.size, t.base, t.size)))
+      return intToIp(base) + "/" + n.prefix;
+  }
+  return from;
+}
+function duplicateSite(){
+  const s = activeSite();
+  const copy = {
+    ...s, id: ++uid,
+    name: (s.name || "Site") + " copy",
+    supernet: nextFreeSupernet(s.supernet),
+    parcels: s.parcels.map(p => ({ ...p, id: ++uid }))
+  };
+  plan.sites.splice(plan.sites.indexOf(s) + 1, 0, copy);
+  activeId = copy.id;
+  syncSiteInputs(); renderEditor(); run();
+  $("siteName").focus(); $("siteName").select();
+  toast(`Duplicated to ${copy.supernet}`);
+}
+
+/* ============================ templates ============================ */
+
+/* Site blocks are sized to roughly twice current need, which lands around
+   40-60% used. That leaves room for VLANs nobody has asked for yet without
+   burning a /16 on a single office. Multi-site templates carve from one
+   contiguous parent so the whole plan summarises as a single route. */
+const TEMPLATES = [
+  { name:"Small office",
+    blurb:"One site in a /24. Around 30 users with data, voice, wireless, printers and management.",
+    build: () => ({ company:"", sites:[ newSite("Office","192.168.10.0/24",[
+      newParcel("Data","10",60), newParcel("Voice","20",30),
+      newParcel("Wireless","30",40), newParcel("Printers","50",10),
+      newParcel("Management","99",10)
+    ]) ] }) },
+
+  { name:"Standard business site",
+    blurb:"A /20 for a single site of roughly 500 users. Separate corporate and guest wireless.",
+    build: () => ({ company:"", sites:[ newSite("Head office","10.20.0.0/20",[
+      newParcel("Corp data","10",500), newParcel("Voice","20",250),
+      newParcel("Wireless corp","30",400),
+      newParcel("Wireless guest","31",250,"","Internet only, no route to internal"),
+      newParcel("Servers","40",60), newParcel("Printers","50",30),
+      newParcel("Management","99",20),
+      newParcel("WAN transit","900",2,"","Point to point to the edge firewall")
+    ]) ] }) },
+
+  { name:"Head office and two branches",
+    blurb:"Three sites carved from 10.10.0.0/19 so the whole estate summarises as one route.",
+    build: () => {
+      const branch = () => [
+        newParcel("Data","10",200), newParcel("Voice","20",80),
+        newParcel("Wireless","30",120), newParcel("Management","99",15),
+        newParcel("WAN transit","900",2)
+      ];
+      return { company:"", sites:[
+        newSite("Head office","10.10.0.0/21",[
+          newParcel("Data","10",400), newParcel("Voice","20",150),
+          newParcel("Wireless","30",300), newParcel("Servers","40",40),
+          newParcel("Printers","50",20), newParcel("Management","99",20),
+          newParcel("WAN transit","900",2)
+        ]),
+        newSite("Branch 1","10.10.8.0/22", branch()),
+        newSite("Branch 2","10.10.12.0/22", branch())
+      ]};
+    } },
+
+  { name:"Segmented network",
+    blurb:"A /20 with heavier separation: cameras, building systems and an isolated guest network.",
+    build: () => ({ company:"", sites:[ newSite("Main site","10.50.0.0/20",[
+      newParcel("Corp data","10",400), newParcel("Voice","20",200),
+      newParcel("Wireless corp","30",300),
+      newParcel("Wireless guest","31",250,"","Internet only, no route to internal"),
+      newParcel("Servers","40",50), newParcel("Printers","50",25),
+      newParcel("Cameras","60",120,"","No internet access"),
+      newParcel("Building systems","70",40,"","HVAC, access control, lifts"),
+      newParcel("Management","99",30),
+      newParcel("WAN transit","900",2)
+    ]) ] }) },
+
+  { name:"Empty plan",
+    blurb:"One site in a /22, one parcel, nothing else. Start from scratch.",
+    build: () => ({ company:"", sites:[ newSite("Site 1","10.10.0.0/22",[ newParcel("","",50) ]) ] }) }
+];
+
+function applyTemplate(t){
+  pushUndo();
+  const built = t.build();
+  applyPlanObject({ company:built.company }, built.sites);
+  closeTpl();
+  toast(`Loaded "${t.name}"`, false, "Undo", undo);
+}
+function renderTemplates(){
+  const box = $("tplList");
+  box.innerHTML = "";
+  TEMPLATES.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "tplbtn";
+    b.type = "button";
+    b.innerHTML = `<b>${esc(t.name)}</b><small>${esc(t.blurb)}</small>`;
+    b.addEventListener("click", () => applyTemplate(t));
+    box.appendChild(b);
+  });
+}
+
+/* ============================ config export ============================ */
+
+/* Everything here is a starting point, not a finished config. Names get
+   slugged per platform because each has its own rules about what it accepts. */
+function slugName(s, sep){
+  let t = (s || "Parcel").trim().replace(/[^A-Za-z0-9]+/g, sep);
+  while(t.startsWith(sep)) t = t.slice(1);
+  while(t.endsWith(sep)) t = t.slice(0, -1);
+  return t || "Parcel";
+}
+const dnsList = opt => (opt.dns || "").split(/[,\s]+/).filter(Boolean);
+const stripQ = s => String(s || "").replace(/"/g, "");
+
+function cfgCisco(r, opt){
+  const L = [];
+  L.push(`! ${r.site.name || "Site"} — ${intToIp(r.net.base)}/${r.net.prefix}`);
+  L.push("! Generated by Plat. Review before applying.");
+  L.push("!");
+  for(const b of r.placed){
+    if(!b.vlan) continue;
+    L.push(`vlan ${b.vlan}`);
+    L.push(` name ${slugName(b.name, "_").slice(0, 32)}`);
+  }
+  L.push("!");
+  for(const b of r.placed){
+    if(!b.vlan) continue;
+    L.push(`interface Vlan${b.vlan}`);
+    L.push(` description ${stripQ(b.name || "Parcel")}${b.notes ? " - " + stripQ(b.notes) : ""}`);
+    if(b.gateway != null) L.push(` ip address ${intToIp(b.gateway)} ${maskOf(prefixOf(b.size))}`);
+    L.push(" no shutdown");
+    L.push("!");
+  }
+  const exc = [];
+  for(const b of r.placed){
+    if(b.poolStart == null) continue;
+    if(b.staticStart != null) exc.push(`ip dhcp excluded-address ${intToIp(b.staticStart)} ${intToIp(b.staticEnd)}`);
+    if(b.resStart != null)    exc.push(`ip dhcp excluded-address ${intToIp(b.resStart)} ${intToIp(b.resEnd)}`);
+  }
+  if(exc.length){ L.push(...exc); L.push("!"); }
+  for(const b of r.placed){
+    if(b.poolStart == null) continue;
+    L.push(`ip dhcp pool ${slugName(b.name, "_")}`);
+    L.push(` network ${intToIp(b.start)} ${maskOf(prefixOf(b.size))}`);
+    if(b.gateway != null) L.push(` default-router ${intToIp(b.gateway)}`);
+    const d = dnsList(opt);
+    if(d.length) L.push(` dns-server ${d.join(" ")}`);
+    if(opt.domain) L.push(` domain-name ${opt.domain}`);
+    L.push("!");
+  }
+  return L.join("\n");
+}
+
+function cfgFortigate(r, opt){
+  const parent = opt.extra || "internal";
+  const L = [];
+  L.push(`# ${r.site.name || "Site"} — ${intToIp(r.net.base)}/${r.net.prefix}`);
+  L.push("# Generated by Plat. Review before applying.");
+  L.push("");
+  L.push("config system interface");
+  for(const b of r.placed){
+    if(!b.vlan) continue;
+    L.push(`    edit "${slugName(b.name, "-").toLowerCase().slice(0, 15)}"`);
+    L.push('        set vdom "root"');
+    if(b.gateway != null) L.push(`        set ip ${intToIp(b.gateway)} ${maskOf(prefixOf(b.size))}`);
+    L.push("        set allowaccess ping");
+    L.push("        set role lan");
+    L.push(`        set interface "${parent}"`);
+    L.push(`        set vlanid ${b.vlan}`);
+    L.push(`        set description "${stripQ(b.name || "Parcel")}"`);
+    L.push("    next");
+  }
+  L.push("end");
+  L.push("");
+  L.push("config system dhcp server");
+  let id = 1;
+  for(const b of r.placed){
+    if(b.poolStart == null || !b.vlan) continue;
+    L.push(`    edit ${id++}`);
+    L.push("        set status enable");
+    if(b.gateway != null) L.push(`        set default-gateway ${intToIp(b.gateway)}`);
+    L.push(`        set netmask ${maskOf(prefixOf(b.size))}`);
+    L.push(`        set interface "${slugName(b.name, "-").toLowerCase().slice(0, 15)}"`);
+    L.push("        config ip-range");
+    L.push("            edit 1");
+    L.push(`                set start-ip ${intToIp(b.poolStart)}`);
+    L.push(`                set end-ip ${intToIp(b.poolEnd)}`);
+    L.push("            next");
+    L.push("        end");
+    const d = dnsList(opt);
+    if(d.length){
+      L.push("        set dns-service specify");
+      if(d[0]) L.push(`        set dns-server1 ${d[0]}`);
+      if(d[1]) L.push(`        set dns-server2 ${d[1]}`);
+    }
+    if(opt.domain) L.push(`        set domain "${opt.domain}"`);
+    L.push("    next");
+  }
+  L.push("end");
+  return L.join("\n");
+}
+
+function cfgWindows(r, opt){
+  const srv = slugName(opt.extra || "DHCPSERVER", "-");
+  const P = "netsh dhcp server \\\\" + srv;
+  const L = [];
+  L.push(`rem ${r.site.name || "Site"} — ${intToIp(r.net.base)}/${r.net.prefix}`);
+  L.push("rem Generated by Plat. Review before applying.");
+  L.push("");
+  for(const b of r.placed){
+    if(b.poolStart == null) continue;
+    const net = intToIp(b.start), mask = maskOf(prefixOf(b.size));
+    L.push(`${P} add scope ${net} ${mask} "${stripQ(b.name || "Parcel")}" "${stripQ(b.notes)}"`);
+    L.push(`${P} scope ${net} add iprange ${intToIp(b.poolStart)} ${intToIp(b.poolEnd)}`);
+    if(b.gateway != null) L.push(`${P} scope ${net} set optionvalue 3 IPADDRESS ${intToIp(b.gateway)}`);
+    const d = dnsList(opt);
+    if(d.length) L.push(`${P} scope ${net} set optionvalue 6 IPADDRESS ${d.join(" ")}`);
+    if(opt.domain) L.push(`${P} scope ${net} set optionvalue 15 STRING "${opt.domain}"`);
+    L.push(`${P} scope ${net} set state 1`);
+    L.push("");
+  }
+  return L.join("\n");
+}
+
+const CFG = {
+  cisco:     { fn:cfgCisco,     ext:"ios.txt",   extraLabel:"", extraPlaceholder:"",
+               note:"VLAN interfaces plus ip dhcp pools. Static and high blocks become excluded-address lines. Parcels without a VLAN ID are skipped." },
+  fortigate: { fn:cfgFortigate, ext:"fortios.txt", extraLabel:"Parent interface", extraPlaceholder:"internal",
+               note:"Interface names are lowercased and cut to 15 characters, which is the FortiOS limit. Check for collisions if two parcels have similar names." },
+  windows:   { fn:cfgWindows,   ext:"dhcp.cmd",  extraLabel:"DHCP server name", extraPlaceholder:"DHCPSERVER",
+               note:"Scopes are created with the pool as the only IP range, so no exclusion ranges are needed. Parcels with DHCP switched off are skipped." }
+};
+
+function buildConfig(){
+  const platform = $("cfgPlatform").value;
+  const spec = CFG[platform];
+  const opt = { dns: $("cfgDns").value.trim(), domain: $("cfgDomain").value.trim(),
+                extra: $("cfgExtra").value.trim() || $("cfgExtra").placeholder };
+  const sites = $("cfgScope").value === "all" ? plan.sites : [activeSite()];
+  const out = sites.map(s => {
+    const r = allocate(s);
+    return r.net ? spec.fn(r, opt) : "";
+  }).filter(Boolean).join("\n\n");
+  return out || "Nothing to generate. Check the supernet is valid.";
+}
+
+function refreshConfig(){
+  const spec = CFG[$("cfgPlatform").value];
+  $("cfgExtraWrap").hidden = !spec.extraLabel;
+  if(spec.extraLabel){
+    $("cfgExtraLabel").textContent = spec.extraLabel;
+    $("cfgExtra").placeholder = spec.extraPlaceholder;
+  }
+  $("cfgNote").textContent = spec.note;
+  $("cfgOut").textContent = buildConfig();
+}
+
 /* ============================ dialogs ============================ */
 
 let lastFocus = null;
+
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),' +
+                  'textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/* Keep Tab inside an open dialog. Without this, tabbing walks out into the page
+   behind the overlay, which a screen reader user has no way to notice. */
+function trapFocus(e){
+  if(e.key !== "Tab") return;
+  const open = [...document.querySelectorAll(".backdrop:not([hidden])")].pop();
+  if(!open) return;
+  const items = [...open.querySelectorAll(FOCUSABLE)].filter(el => el.offsetParent !== null);
+  if(!items.length) return;
+  const first = items[0], last = items[items.length - 1];
+  if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+}
+document.addEventListener("keydown", trapFocus);
 
 function openAbout(){
   lastFocus = document.activeElement;
@@ -1412,18 +1921,147 @@ window.addEventListener("beforeprint", () => {
 });
 window.addEventListener("afterprint", () => { $("printAll").innerHTML = ""; });
 
+/* config dialog */
+function openCfg(){
+  lastFocus = document.activeElement;
+  $("cfgScope").value = plan.sites.length > 1 ? $("cfgScope").value : "site";
+  refreshConfig();
+  $("cfgModal").hidden = false;
+  $("cfgPlatform").focus();
+}
+function closeCfg(){
+  $("cfgModal").hidden = true;
+  if(lastFocus) lastFocus.focus();
+}
+
+/* template dialog */
+function openTpl(){
+  lastFocus = document.activeElement;
+  renderTemplates();
+  $("tplModal").hidden = false;
+  const first = $("tplList").querySelector("button");
+  if(first) first.focus();
+}
+function closeTpl(){
+  $("tplModal").hidden = true;
+  if(lastFocus) lastFocus.focus();
+}
+
+/* ============================ autosave ============================ */
+
+/* Per browser, per origin. It is a safety net for an accidental reload, not a
+   substitute for saving a plan file: it does not follow anyone to another
+   machine, and private browsing modes may refuse it outright. */
+const SAVE_KEY = "plat.plan.v1";
+let saveTimer = null;
+let storageOk = true;
+
+function storageWorks(){
+  try {
+    const k = "plat.probe";
+    localStorage.setItem(k, "1");
+    localStorage.removeItem(k);
+    return true;
+  } catch(e){ return false; }
+}
+function setSaveStatus(text, state, title){
+  $("saveText").textContent = text;
+  $("saveStatus").className = "savepill" + (state ? " " + state : "");
+  $("saveStatus").title = title || "";
+}
+function scheduleSave(){
+  if(!storageOk) return;
+  setSaveStatus("Saving", "pending");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 600);
+}
+function saveNow(){
+  if(!storageOk) return;
+  try {
+    const snap = currentPlan();
+    snap.activeIdx = plan.sites.findIndex(s => s.id === activeId);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snap));
+    const t = new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+    setSaveStatus("Saved", "ok", "Last autosaved at " + t + ". Stored in this browser only.");
+  } catch(e){
+    /* Quota, or storage disabled mid-session. Say so once and stop trying. */
+    storageOk = false;
+    setSaveStatus("Autosave off", "off", "This browser refused local storage. Use Save plan instead.");
+  }
+}
+function restoreSaved(){
+  if(!storageOk) return false;
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch(e){ return false; }
+  if(!raw) return false;
+  try {
+    const d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.sites) || !d.sites.length) return false;
+    applyPlanObject(d, d.sites.map(readSite));
+    const i = Math.min(Math.max(Number(d.activeIdx) || 0, 0), plan.sites.length - 1);
+    activeId = plan.sites[i].id;
+    syncSiteInputs(); renderEditor(); run();
+    return true;
+  } catch(e){
+    /* A corrupt entry should not brick the page. Drop it and carry on. */
+    try { localStorage.removeItem(SAVE_KEY); } catch(e2){}
+    return false;
+  }
+}
+function clearEverything(){
+  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  applyPlanObject({ company:"" }, [ newSite("Site 1", "10.10.0.0/22", [ newParcel("", "", 50) ]) ]);
+}
+
+/* confirm dialog, reused for anything that destroys work outright */
+let confirmFn = null;
+function askConfirm(title, body, label, fn){
+  lastFocus = document.activeElement;
+  $("confirmTitle").textContent = title;
+  $("confirmBody").textContent = body;
+  $("confirmGo").textContent = label;
+  confirmFn = fn;
+  $("confirmModal").hidden = false;
+  $("confirmGo").focus();
+}
+function closeConfirm(){
+  $("confirmModal").hidden = true;
+  confirmFn = null;
+  if(lastFocus) lastFocus.focus();
+}
+
+/* clear dialog */
+function openClear(){
+  lastFocus = document.activeElement;
+  $("clearConfirm").value = "";
+  $("clearGo").disabled = true;
+  $("clearModal").hidden = false;
+  $("clearConfirm").focus();
+}
+function closeClear(){
+  $("clearModal").hidden = true;
+  if(lastFocus) lastFocus.focus();
+}
+
 /* ============================ files ============================ */
 
 const PLAN_VERSION = 2;
 let toastTimer = null;
 
-function toast(msg, bad){
+function toast(msg, bad, actionLabel, actionFn){
   const t = $("toast");
   t.textContent = msg;
   t.classList.toggle("bad", !!bad);
+  if(actionLabel && actionFn){
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = actionLabel;
+    b.addEventListener("click", () => { t.classList.remove("show"); actionFn(); });
+    t.appendChild(b);
+  }
   t.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+  toastTimer = setTimeout(() => t.classList.remove("show"), actionLabel ? 8000 : 3200);
 }
 function download(filename, text, mime){
   const blob = new Blob([text], { type:mime });
@@ -1458,7 +2096,8 @@ function currentPlan(){
       staticCount:Number(s.staticCount)||0, tailCount:Number(s.tailCount)||0,
       parcels: s.parcels.map(p => ({
         name:p.name||"", vlan:(p.vlan||"").trim(),
-        hosts:Math.max(0, Number(p.hosts)||0), pin:(p.pin||"").trim(), dhcp:p.dhcp !== false
+        hosts:Math.max(0, Number(p.hosts)||0), pin:(p.pin||"").trim(),
+        notes:(p.notes||"").trim(), dhcp:p.dhcp !== false
       }))
     }))
   };
@@ -1482,6 +2121,7 @@ function readParcels(arr){
       vlan: clean(o.vlan, 6),
       hosts: Math.min(Math.max(0, Math.floor(Number(o.hosts) || 0)), 16777216),
       pin: clean(o.pin, 32),
+      notes: clean(o.notes, 160),
       dhcp: o.dhcp !== false
     };
   });
@@ -1521,6 +2161,11 @@ function loadPlan(raw){
     throw new Error("No sites or parcels found in that file.");
   }
 
+  applyPlanObject(d, sites);
+  return sites.length;
+}
+
+function applyPlanObject(d, sites){
   plan = { company: clean(d.company, 120), sites };
   activeId = plan.sites[0].id;
 
@@ -1534,7 +2179,6 @@ function loadPlan(raw){
   syncSiteInputs();
   renderEditor();
   run();
-  return sites.length;
 }
 
 function readPlanFile(file){
@@ -1570,12 +2214,16 @@ $("docModal").addEventListener("mousedown", e => { if(e.target === $("docModal")
 
 document.addEventListener("keydown", e => {
   if(e.key !== "Escape") return;
-  if(!$("docModal").hidden) closeDoc();
+  if(!$("confirmModal").hidden) closeConfirm();
+  else if(!$("docModal").hidden) closeDoc();
+  else if(!$("clearModal").hidden) closeClear();
+  else if(!$("cfgModal").hidden) closeCfg();
+  else if(!$("tplModal").hidden) closeTpl();
   else if(!$("aboutModal").hidden) closeAbout();
 });
 
-$("company").addEventListener("input", e => { plan.company = e.target.value; });
-$("siteName").addEventListener("input", e => { activeSite().name = e.target.value; renderTabs(); });
+$("company").addEventListener("input", e => { plan.company = e.target.value; scheduleSave(); });
+$("siteName").addEventListener("input", e => { activeSite().name = e.target.value; renderTabs(); scheduleSave(); });
 $("supernet").addEventListener("input", e => { activeSite().supernet = e.target.value; run(); });
 $("allow31").addEventListener("change", e => { activeSite().allow31 = e.target.checked; run(); });
 $("orderMode").addEventListener("change", e => { activeSite().orderMode = e.target.value; run(); });
@@ -1585,10 +2233,12 @@ $("staticCount").addEventListener("input", e => { activeSite().staticCount = Num
 $("tailCount").addEventListener("input", e => { activeSite().tailCount = Number(e.target.value) || 0; run(); });
 
 $("addSiteBtn").addEventListener("click", () => {
-  const s = newSite("Site " + (plan.sites.length + 1), "10." + (plan.sites.length * 10 + 30) + ".0.0/16", [
-    newParcel("Data","10",100),
-    newParcel("Voice","30",50),
-    newParcel("Management","99",10)
+  const s = newSite("Site " + (plan.sites.length + 1), nextFreeSupernet(activeSite().supernet), [
+    newParcel("Data","10",200),
+    newParcel("Voice","20",80),
+    newParcel("Wireless","30",120),
+    newParcel("Management","99",15),
+    newParcel("WAN transit","900",2)
   ]);
   plan.sites.push(s);
   activeId = s.id;
@@ -1602,7 +2252,29 @@ $("addBtn").addEventListener("click", () => {
   const names = $("rows").querySelectorAll('input[data-f="name"]');
   if(names.length) names[names.length-1].focus();
 });
-$("clearBtn").addEventListener("click", () => { activeSite().parcels = []; renderEditor(); run(); });
+$("clearBtn").addEventListener("click", () => {
+  if(!activeSite().parcels.length) return;
+  destructive("Cleared all parcels", () => { activeSite().parcels = []; renderEditor(); run(); });
+});
+
+$("dupSiteBtn").addEventListener("click", duplicateSite);
+$("tplBtn").addEventListener("click", openTpl);
+$("tplCancel").addEventListener("click", closeTpl);
+$("tplModal").addEventListener("mousedown", e => { if(e.target === $("tplModal")) closeTpl(); });
+
+$("cfgBtn").addEventListener("click", openCfg);
+$("cfgClose").addEventListener("click", closeCfg);
+$("cfgModal").addEventListener("mousedown", e => { if(e.target === $("cfgModal")) closeCfg(); });
+["cfgPlatform","cfgScope"].forEach(id => $(id).addEventListener("change", refreshConfig));
+["cfgDns","cfgDomain","cfgExtra"].forEach(id => $(id).addEventListener("input", refreshConfig));
+$("cfgCopy").addEventListener("click", e => copyText($("cfgOut").textContent, e.currentTarget));
+$("cfgDownload").addEventListener("click", () => {
+  const spec = CFG[$("cfgPlatform").value];
+  const tag = (plan.company || activeSite().name || "plan")
+    .toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40) || "plan";
+  download(`plat-${tag}.${spec.ext}`, $("cfgOut").textContent, "text/plain;charset=utf-8");
+  toast("Config downloaded");
+});
 
 $("mdBtn").addEventListener("click", e => {
   if(!lastResult) return;
@@ -1619,6 +2291,24 @@ $("savePlanBtn").addEventListener("click", () => {
   toast(`Plan saved · ${plan.sites.length} site${plan.sites.length === 1 ? "" : "s"}`);
 });
 $("openPlanBtn").addEventListener("click", () => $("planFile").click());
+$("confirmCancel").addEventListener("click", closeConfirm);
+$("confirmGo").addEventListener("click", () => { const f = confirmFn; closeConfirm(); if(f) f(); });
+$("confirmModal").addEventListener("mousedown", e => { if(e.target === $("confirmModal")) closeConfirm(); });
+$("clearAllBtn").addEventListener("click", openClear);
+$("clearCancel").addEventListener("click", closeClear);
+$("clearModal").addEventListener("mousedown", e => { if(e.target === $("clearModal")) closeClear(); });
+$("clearConfirm").addEventListener("input", e => {
+  $("clearGo").disabled = e.target.value.trim().toUpperCase() !== "CLEAR";
+});
+$("clearConfirm").addEventListener("keydown", e => {
+  if(e.key === "Enter" && !$("clearGo").disabled){ e.preventDefault(); $("clearGo").click(); }
+});
+$("clearGo").addEventListener("click", () => {
+  closeClear();
+  pushUndo();
+  clearEverything();
+  toast("Everything cleared", false, "Undo", undo);
+});
 $("planFile").addEventListener("change", e => {
   readPlanFile(e.target.files && e.target.files[0]);
   e.target.value = "";
@@ -1644,8 +2334,13 @@ window.addEventListener("drop", e => {
   readPlanFile(e.dataTransfer.files[0]);
 });
 
+storageOk = storageWorks();
+const restored = storageOk && restoreSaved();
 syncSiteInputs();
 applyTheme(theme);
+if(!storageOk) setSaveStatus("Autosave off", "off", "This browser refused local storage. Use Save plan instead.");
+else setSaveStatus("Saved", "ok", "Stored in this browser only.");
+if(restored) toast("Picked up where you left off");
 </script>
 </body>
 </html>

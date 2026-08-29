@@ -1,4 +1,7 @@
+# Goes at your domain root, not in the tool folder.
+# Replace example.com with your own domain before using it.
+
 User-agent: *
 Allow: /
 
-Sitemap: https://deanmys.com/sitemap.xml
+Sitemap: https://example.com/sitemap.xml
